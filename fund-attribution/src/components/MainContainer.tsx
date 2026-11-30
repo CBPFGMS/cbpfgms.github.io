@@ -23,6 +23,7 @@ import NoAttribution from "./NoAttribution";
 import processLollipopData from "../utils/processlollipopdata";
 // import type { AllocationsLollipopObject } from "../utils/schemas";
 import LollipopContainer from "./LollipopContainer";
+import ContributionPercentage from "./ContributionPercentage";
 
 export type Charts = (typeof constants.charts)[number];
 
@@ -80,7 +81,7 @@ function MainContainer({ fund }: MainContainerProps) {
 			processDataTopFigures({
 				allocationsData,
 				totalBeneficiariesData,
-				globalAttribution: attributions.global.percentage,
+				globalAttribution: attributions.global.fundPercentage,
 				year,
 				hasUS,
 			}),
@@ -94,7 +95,7 @@ function MainContainer({ fund }: MainContainerProps) {
 				projectClusterData,
 				localizationDataWithUS,
 				localizationDataWithoutUS,
-				globalAttribution: attributions.global.percentage,
+				globalAttribution: attributions.global.fundPercentage,
 				year,
 				hasUS,
 			}),
@@ -113,7 +114,7 @@ function MainContainer({ fund }: MainContainerProps) {
 		() =>
 			processDataTotalBeneficiaries({
 				totalBeneficiariesData,
-				globalAttribution: attributions.global.percentage,
+				globalAttribution: attributions.global.fundPercentage,
 				year,
 				hasUS,
 			}),
@@ -127,7 +128,7 @@ function MainContainer({ fund }: MainContainerProps) {
 				year,
 				totalBeneficiariesByPartnerData,
 				totalBeneficiariesBySectorData,
-				globalAttribution: attributions.global.percentage,
+				globalAttribution: attributions.global.fundPercentage,
 				hasUS,
 			}),
 		[
@@ -150,7 +151,7 @@ function MainContainer({ fund }: MainContainerProps) {
 				allocationsLollipopWithoutUSData,
 				year,
 				hasUS,
-				globalAttribution: attributions.global.percentage,
+				globalAttribution: attributions.global.fundPercentage,
 			}),
 		[
 			allocationsLollipopData,
@@ -224,6 +225,10 @@ function MainContainer({ fund }: MainContainerProps) {
 			) : (
 				!hasNoAttributions && (
 					<>
+						<ContributionPercentage
+							fundName={lists.fundNames[fund]}
+							percentage={attributions.global.fundPercentage}
+						/>
 						<SectionDivider title="At a glance" />
 						<TopFigures
 							data={dataTopFigures}

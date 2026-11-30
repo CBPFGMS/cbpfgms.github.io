@@ -57,9 +57,11 @@ function processDataTopFigures({
 		if (!hasUS && row.projectCode.includes(USProjectsString)) {
 			return;
 		}
-		numberOfProjectsSet.add(row.projectId);
-		numberOfPartnersSet.add(row.organizationId);
-		allocations += row.budget;
+		if (row.year === year) {
+			numberOfProjectsSet.add(row.projectId);
+			numberOfPartnersSet.add(row.organizationId);
+			allocations += row.budget;
+		}
 	});
 
 	//multiply by global attribution

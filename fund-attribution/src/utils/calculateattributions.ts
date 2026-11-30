@@ -67,8 +67,6 @@ function calculateAttributions({
 		attributions.global.fundPercentage,
 	);
 
-	console.log(attributions.global.fundPercentage);
-
 	return attributions;
 }
 
