@@ -71,8 +71,8 @@
 	flex: 0 0 auto;
 	max-width: 45%;
 	padding: 4px 8px;
-	color: #185fa5;
-	background: #edf5fd;
+	color: white;
+	background: color-mix(in srgb, var(--donor-color) 90%, black);
 	border-radius: 999px;
 	font-size: 11px;
 	font-weight: 600;

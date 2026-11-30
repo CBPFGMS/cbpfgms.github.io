@@ -103,7 +103,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		formatSIaxes = d3.format("~s"),
 		formatMoney0Decimals = d3.format(",.0f"),
 		formatPercent = d3.format(".0%"),
-		formatPercentTwoDecimals = d3.format(".2%"),
+		formatPercentOneDecimal = d3.format(".1%"),
 		formatNumberSI = d3.format(".3s"),
 		duration = 1000,
 		shortDuration = 500,
@@ -1960,14 +1960,15 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.append("div")
 				.attr("class", "pbialpTooltipShare")
 				.text(
-					formatPercentTwoDecimals(datum.percentage) +
-						(cbpf === "All funds"
-							? " of all funds total"
-							: " of fund total"),
+					datum.percentage
+						? formatPercentOneDecimal(datum.percentage) +
+								(cbpf === "All funds"
+									? " of all funds total"
+									: " of fund total")
+						: "",
 				);
 
 			if (
-				!datum.value ||
 				datum.standard === undefined ||
 				datum.reserve === undefined ||
 				datum.underApproval === undefined
@@ -1975,63 +1976,86 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				return;
 			}
 
-			const breakdown = tooltip
-				.append("div")
-				.attr("class", "pbialpTooltipBreakdown");
-			breakdown
-				.append("div")
-				.attr("class", "pbialpTooltipSectionLabel")
-				.text("Allocation modalities");
+			if (datum.value) {
+				const breakdown = tooltip
+					.append("div")
+					.attr("class", "pbialpTooltipBreakdown");
+				breakdown
+					.append("div")
+					.attr("class", "pbialpTooltipSectionLabel")
+					.text("Allocation modalities");
 
-			const bar = breakdown
-				.append("div")
-				.attr("class", "pbialpTooltipBar");
-			createParallelTooltipBar(
-				bar.node()!,
-				datum.value,
-				datum.standard,
-				datum.reserve,
-			);
+				const bar = breakdown
+					.append("div")
+					.attr("class", "pbialpTooltipBar");
+				createParallelTooltipBar(
+					bar.node()!,
+					datum.value,
+					datum.standard,
+					datum.reserve,
+				);
 
-			const rows: {
-				label: string;
-				value: number;
-				share?: string;
-			}[] = [
-				{
-					label: "Standard",
-					value: datum.standard,
-					share: formatPercent(datum.standard / datum.value),
-				},
-				{
-					label: "Reserve",
-					value: datum.reserve,
-					share: formatPercent(datum.reserve / datum.value),
-				},
-				{ label: "Under approval", value: datum.underApproval },
-			];
+				const rows: {
+					label: string;
+					value: number;
+					share?: string;
+				}[] = [
+					{
+						label: "Standard",
+						value: datum.standard,
+						share: formatPercent(datum.standard / datum.value),
+					},
+					{
+						label: "Reserve",
+						value: datum.reserve,
+						share: formatPercent(datum.reserve / datum.value),
+					},
+					{ label: "Under approval", value: datum.underApproval },
+				];
 
-			rows.forEach(row => {
+				rows.forEach(row => {
+					const rowElement = breakdown
+						.append("div")
+						.attr("class", "pbialpTooltipRow");
+					const rowLabel = rowElement
+						.append("div")
+						.attr("class", "pbialpTooltipRowLabel");
+
+					rowLabel.append("span").text(row.label);
+					if (row.share) {
+						rowLabel
+							.append("span")
+							.attr("class", "pbialpTooltipRowShare")
+							.text(row.share);
+					}
+
+					rowElement
+						.append("span")
+						.attr("class", "pbialpTooltipRowValue")
+						.text("$" + formatMoney0Decimals(row.value));
+				});
+			}
+
+			if (datum.value === 0 && datum.underApproval) {
+				const breakdown = tooltip
+					.append("div")
+					.attr("class", "pbialpTooltipBreakdown");
+
 				const rowElement = breakdown
 					.append("div")
 					.attr("class", "pbialpTooltipRow");
+
 				const rowLabel = rowElement
 					.append("div")
 					.attr("class", "pbialpTooltipRowLabel");
 
-				rowLabel.append("span").text(row.label);
-				if (row.share) {
-					rowLabel
-						.append("span")
-						.attr("class", "pbialpTooltipRowShare")
-						.text(row.share);
-				}
+				rowLabel.append("span").text("Under approval");
 
 				rowElement
 					.append("span")
 					.attr("class", "pbialpTooltipRowValue")
-					.text("$" + formatMoney0Decimals(row.value));
-			});
+					.text("$" + formatMoney0Decimals(datum.underApproval));
+			}
 		}
 
 		function positionParallelTooltip(
