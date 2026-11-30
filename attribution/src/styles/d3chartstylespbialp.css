@@ -35,6 +35,128 @@
 	z-index: 1500;
 }
 
+#pbialptooltipdiv.pbialpParallelTooltip {
+	box-sizing: border-box;
+	width: min(320px, calc(100% - 24px));
+	max-width: min(320px, calc(100vw - 24px));
+	max-height: min(360px, calc(100vh - 24px));
+	overflow-y: auto;
+	padding: 16px;
+	color: #1e293b;
+	font-family: system-ui, sans-serif;
+	line-height: 1.45;
+	font-size: 13px;
+	background: #fff;
+	border: 1px solid #dbe4ee;
+	border-radius: 12px;
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.pbialpTooltipHeader {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.pbialpTooltipFund {
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+.pbialpTooltipPartner {
+	flex: 0 0 auto;
+	max-width: 45%;
+	padding: 4px 8px;
+	color: #185fa5;
+	background: #edf5fd;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+}
+
+.pbialpTooltipSummary {
+	padding: 12px;
+	background: #f5f9fe;
+	border-radius: 9px;
+}
+
+.pbialpTooltipSectionLabel {
+	color: #64748b;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.pbialpTooltipValue {
+	margin-top: 2px;
+	color: #144372;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.pbialpTooltipShare {
+	margin-top: 3px;
+	color: #64748b;
+	font-size: 12px;
+}
+
+.pbialpTooltipBreakdown {
+	margin-top: 14px;
+}
+
+.pbialpTooltipBar {
+	display: flex;
+	width: 100%;
+	height: 10px;
+	margin: 8px 0;
+	overflow: hidden;
+	background: #e8eef5;
+	border-radius: 999px;
+	gap: 2px;
+}
+
+.pbialpTooltipBarSegment {
+	flex: 0 0 auto;
+	height: 100%;
+	transition: width 250ms ease;
+}
+
+.pbialpTooltipRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 7px 0;
+	border-top: 1px solid #edf1f5;
+}
+
+.pbialpTooltipRowLabel {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	color: #475569;
+}
+
+.pbialpTooltipRowShare {
+	color: #94a3b8;
+	font-size: 11px;
+}
+
+.pbialpTooltipRowValue {
+	flex: 0 0 auto;
+	color: #1e293b;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
 .pbialpTopDiv {
 	display: flex;
 	width: 100%;
@@ -171,6 +293,19 @@ p#pbialpd3chartTitle {
 	pointer-events: none;
 }
 
+.pbialpParallelPanel .pbialpPercentagesText {
+	font-size: 12px;
+	font-weight: 600;
+	fill: #34495e;
+}
+
+.pbialpPercentagesAverage tspan,
+.pbialpPercentagesTextHighlight tspan {
+	font-size: 10px;
+	font-weight: 400;
+	fill: #6f7a85;
+}
+
 .pbialpPercentagesTextHighlight {
 	font-family: "Roboto", sans-serif;
 	font-size: 11px;
@@ -186,9 +321,9 @@ p#pbialpd3chartTitle {
 }
 
 .pbialpgroupYAxisLollipop text {
-	font-family: "Roboto", sans-serif;
+	font-family: "Arial", sans-serif;
 	font-size: 12px;
-	fill: darkslategray;
+	fill: #475569;
 	pointer-events: none;
 }
 
@@ -198,8 +333,8 @@ p#pbialpd3chartTitle {
 
 .pbialpgroupXAxisLollipop text {
 	font-family: "Roboto", sans-serif;
-	font-size: 10px;
-	fill: #aaa;
+	font-size: 11px;
+	fill: #94a3b8;
 	pointer-events: none;
 }
 
@@ -209,8 +344,27 @@ p#pbialpd3chartTitle {
 }
 
 .pbialpgroupXAxisLollipop line {
-	stroke: #ddd;
+	stroke: #e2e8f0;
 	stroke-dasharray: 2, 2;
+}
+
+.pbialpLollipopPanel .pbialpCbpfLabel {
+	font-size: 12px;
+	font-weight: 600;
+	fill: #34495e;
+}
+
+.pbialpCbpfStick.contributionColorFill {
+	fill: #8abde9;
+}
+
+.pbialpCbpfStick.contributionColorDarkerFill {
+	fill: #418fde;
+}
+
+.pbialpCbpfLollipop {
+	stroke: #fff;
+	stroke-width: 1.5px;
 }
 
 .pbialpgroupXAxisParallel text {
@@ -221,8 +375,14 @@ p#pbialpd3chartTitle {
 }
 
 .pbialpgroupXAxisParallel line {
-	stroke: #ccc;
-	stroke-dasharray: 2, 2;
+	stroke: #cad3df;
+}
+
+.pbialpParallelGuideMidpoint {
+	stroke: #e8e8e8;
+	stroke-dasharray: 3, 3;
+	stroke-width: 1px;
+	pointer-events: none;
 }
 
 .pbialpPercentNumbersText,
@@ -234,11 +394,34 @@ p#pbialpd3chartTitle {
 }
 
 .pbialpUnselectedPath {
-	stroke: #f2f2f2;
+	stroke: #e6e8ec;
+	stroke-width: 1px;
+	pointer-events: none;
 }
 
 .pbialpUnselectedCircle {
-	fill: #f2f2f2;
+	fill: #e6e8ec;
+	stroke: #fff;
+	stroke-width: 1.5px;
+	transition:
+		fill 150ms ease,
+		stroke-width 150ms ease;
+}
+
+.pbialpCbpfParallelGroup .contributionColorFill {
+	stroke: #fff;
+	stroke-width: 1.5px;
+}
+
+.pbialpParallelCircleAverage {
+	fill: #666;
+}
+
+.pbialpCbpfParallelLineAverage {
+	stroke: #666;
+	stroke-width: 1px;
+	stroke-dasharray: 2, 2;
+	fill: none;
 }
 
 .pbialpAverageTextControl,
@@ -258,66 +441,6 @@ p#pbialpd3chartTitle {
 	font-family: "Roboto", sans-serif;
 	font-size: 12px;
 	fill: #666;
-}
-
-.pbialpTooltipGroupedBarXAxis path,
-.pbialpTooltipDonutXAxis path,
-.pbialpTooltipGroupedBarXAxis line,
-.pbialpTooltipDonutXAxis line {
-	stroke: none;
-}
-
-.pbialpTooltipGroupedBarXAxis text,
-.pbialpTooltipDonutXAxis text {
-	font-family: "Roboto", sans-serif;
-	font-size: 10px;
-	fill: #888;
-	pointer-events: none;
-}
-
-.pbialpTooltipGroupedBarYAxis text {
-	font-family: "Roboto", sans-serif;
-	font-size: 10px;
-	fill: #aaa;
-	pointer-events: none;
-}
-
-.pbialpTooltipGroupedBarYAxis path {
-	stroke: none;
-}
-
-.pbialpTooltipGroupedBarYAxis line {
-	stroke: #ddd;
-	stroke-dasharray: 2, 2;
-}
-
-.pbialpTooltipLegend {
-	font-family: "Roboto", sans-serif;
-	font-size: 10px;
-	fill: #888;
-	pointer-events: none;
-}
-
-.pbialpTooltipLegendDonut {
-	font-family: "Roboto", sans-serif;
-	font-size: 12px;
-	fill: #888;
-	pointer-events: none;
-}
-
-.pbialpUnderApprovalClass {
-	fill: #8392a2;
-}
-
-.pbialpUnderApprovalHTMLClass {
-	color: #8392a2;
-}
-
-.pbialpSlicePercent {
-	font-family: "Roboto", sans-serif;
-	font-size: 12px;
-	fill: #666;
-	pointer-events: none;
 }
 
 .pbialpAnnotationMainText {

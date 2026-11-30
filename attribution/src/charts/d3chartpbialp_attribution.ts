@@ -7,7 +7,7 @@ type OrgTypes = (typeof partnerList)[number];
 
 type AllOrgTypes = (typeof partnerList)[number] | "total";
 
-type Modality = (typeof modalities)[number];
+type NetFunding = (typeof netFundingOptions)[number];
 
 type ParallelDatum = {
 	partner: OrgTypes;
@@ -21,18 +21,19 @@ type ParallelDatum = {
 	uniqueKey?: string;
 };
 
-type DonutDatum = {
-	modality: Modality;
-	values: {
-		partner: OrgTypes;
-		value: number;
-	}[];
-};
-
 type AverageDatum = Omit<
 	ParallelDatum,
 	"standard" | "reserve" | "value" | "underApproval"
 >;
+
+type TooltipDatum = {
+	partner: string;
+	value: number;
+	percentage: number;
+	standard?: number;
+	reserve?: number;
+	underApproval?: number;
+};
 
 type Datum = {
 	clicked: boolean;
@@ -56,7 +57,7 @@ type Datum = {
 type ChartState = {
 	selectedPartner: AllOrgTypes;
 	selectedCbpfs: string[];
-	netFunding: number;
+	netFunding: NetFunding;
 };
 
 const partnerList = [
@@ -66,10 +67,7 @@ const partnerList = [
 	"UN Agency",
 ] as const;
 
-const modalities = [
-	"standard",
-	"reserve",
-] as const satisfies readonly (keyof Datum & keyof ParallelDatum)[];
+const netFundingOptions = [1, 2] as const;
 
 type Data = Datum[];
 
@@ -81,22 +79,19 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		padding = [4, 10, 28, 10],
 		panelHorizontalPadding = 8,
 		panelVerticalPadding = 52,
-		lollipopGroupHeight = 18,
+		lollipopGroupHeight = 21,
 		stickHeight = 2,
-		lollipopRadius = 4,
+		lollipopRadius = 5,
 		fadeOpacity = 0.3,
 		fadeOpacity2 = 0.4,
 		parallelTickPadding = 26,
 		xScaleLollipopMargin = 1.1,
 		verticalLabelPadding = 4,
 		percentNumberPadding = 8,
-		circleRadius = 4,
+		circleRadius = 5,
 		bottomButtonsGroupPadding = 32,
 		showAverageGroupPadding = 70,
-		netFundingGroupPadding = 156,
 		selectedCbpfLabelPadding = 8,
-		lollipopTooltipWidth = 400,
-		parallelTooltipWidth = 280,
 		lollipopWidthFactor = 0.55,
 		lollipopExtraPadding = 4,
 		percentagePadding = 22,
@@ -108,6 +103,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		formatSIaxes = d3.format("~s"),
 		formatMoney0Decimals = d3.format(",.0f"),
 		formatPercent = d3.format(".0%"),
+		formatPercentTwoDecimals = d3.format(".2%"),
 		formatNumberSI = d3.format(".3s"),
 		duration = 1000,
 		shortDuration = 500,
@@ -121,6 +117,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 	let height = padding[0] + padding[2] + parallelPanelHeight;
 
 	let showAverage = true;
+	let lockedParallelCbpf: string | undefined;
 
 	const buttonsDiv = containerDiv
 		.append("div")
@@ -138,6 +135,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 	const tooltip = containerDiv
 		.append("div")
 		.attr("id", "pbialptooltipdiv")
+		.attr("role", "tooltip")
 		.style("display", "none");
 
 	const lollipopPanel = {
@@ -228,21 +226,6 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 			parallelPanel.padding[0],
 		]);
 
-	const partnersColorsScale = d3
-		.scaleOrdinal<OrgTypes, string>()
-		.domain(partnerList)
-		.range([
-			"InternationalNGOPartnerColor",
-			"NationalNGOPartnerColor",
-			"OthersPartnerColor",
-			"UNAgencyPartnerColor",
-		]);
-
-	const partnersTextScale = d3
-		.scaleOrdinal<string, string>()
-		.domain(partnerList)
-		.range(["Int. NGO", "Nat. NGO", "RC/CM", "UN"]);
-
 	const xAxisLollipop = d3
 		.axisTop(xScaleLollipop)
 		.tickSizeOuter(0)
@@ -301,6 +284,22 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				")",
 		);
 
+	const parallelGuides = parallelPanel.main
+		.append("g")
+		.attr("class", "pbialpParallelGuides")
+		.attr("aria-hidden", "true");
+
+	parallelGuides
+		.selectAll<SVGLineElement, number>("line")
+		.data([0, 0.25, 0.5, 0.75, 1])
+		.join("line")
+		.attr("class", "pbialpParallelGuideMidpoint")
+		.attr("x1", parallelPanel.padding[3])
+		.attr("x2", parallelPanel.width - parallelPanel.padding[1])
+		.attr("y1", d => yScaleParallel(d))
+		.attr("y2", d => yScaleParallel(d));
+	parallelGuides.lower();
+
 	const groupYAxisLollipop = lollipopPanel.main
 		.append("g")
 		.attr("class", "pbialpgroupYAxisLollipop");
@@ -354,8 +353,8 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 						.classed("contributionColorFill", !d.clicked)
 						.classed("contributionColorDarkerFill", d.clicked);
 				});
-			highlightParallel(data);
 		}
+		highlightParallel(data);
 
 		function createLegend() {
 			const legendGroup = bottomButtonsGroup
@@ -430,7 +429,39 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		}
 
 		function createButtonsPanel() {
-			let buttonsPartners = buttonsDiv
+			const partnerButtonsDiv = buttonsDiv
+				.selectAll<HTMLDivElement, boolean>(".pbialpPartnerButtons")
+				.data([true])
+				.join("div")
+				.attr("class", "pbialpPartnerButtons");
+
+			const fundingButtonsDiv = buttonsDiv
+				.selectAll<HTMLDivElement, boolean>(".pbialpFundingButtons")
+				.data([true])
+				.join("div")
+				.attr("class", "pbialpFundingButtons");
+
+			let buttonsFunding = fundingButtonsDiv
+				.selectAll<
+					HTMLButtonElement,
+					NetFunding
+				>(".pbialpNetFundingButton")
+				.data(netFundingOptions);
+
+			const buttonsFundingEnter = buttonsFunding
+				.enter()
+				.append("button")
+				.attr("class", "pbialpNetFundingButton")
+				.text(d => (d === 1 ? "Direct Partners" : "Net Funding"));
+
+			buttonsFunding = buttonsFundingEnter.merge(buttonsFunding);
+			buttonsFunding.classed(
+				"selected",
+				d => d === chartState.netFunding,
+			);
+			buttonsFunding.on("click", clickButtonsFunding);
+
+			let buttonsPartners = partnerButtonsDiv
 				.selectAll<
 					HTMLButtonElement,
 					AllOrgTypes
@@ -869,119 +900,39 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 							: fadeOpacity;
 					});
 
-				highlightParallel(data, true);
+				highlightParallel(data, datum.cbpf);
 
-				const thisTotal = chartState.selectedPartner;
+				const parallelDatum = datum.parallelData.find(
+					d => d.partner === chartState.selectedPartner,
+				);
+				const isTotalSelected = chartState.selectedPartner === "total";
+				const value = isTotalSelected
+					? datum.total
+					: (parallelDatum?.value ?? 0);
+				const partnerName = isTotalSelected
+					? "All Partners"
+					: chartState.selectedPartner === "National NGO" &&
+						  chartState.netFunding === 2
+						? "National Partners"
+						: chartState.selectedPartner;
 
-				const thisTotalValue = datum[thisTotal];
-
-				const thisStandard =
-					chartState.selectedPartner === "total"
-						? "standard"
-						: (("standard-" +
-								chartState.selectedPartner) as `standard-${OrgTypes}`);
-
-				const thisStandardValue = datum[thisStandard];
-
-				const thisReserve =
-					chartState.selectedPartner === "total"
-						? "reserve"
-						: (("reserve-" +
-								chartState.selectedPartner) as `reserve-${OrgTypes}`);
-
-				const thisReserveValue = datum[thisReserve];
-
-				const thisUnderApproval =
-					chartState.selectedPartner === "total"
-						? "underApproval"
-						: (("underApproval-" +
-								chartState.selectedPartner) as `underApproval-${OrgTypes}`);
-
-				const thisUnderApprovalValue = datum[thisUnderApproval];
-
-				const tooltipChartTitle =
-					chartState.selectedPartner === "total"
-						? "Allocations by Partner Type and Modality:"
-						: "Allocations for this Partner Type (" +
-							(chartState.selectedPartner === "National NGO" &&
-							chartState.netFunding === 2
-								? "National Partners"
-								: partnersTextScale(
-										chartState.selectedPartner,
-									)) +
-							") by Modality, in %:";
-
-				if (thisTotalValue) {
-					tooltip
-						.style("display", "block")
-						.html(
-							"<strong><span class='contributionColorDarkerHTMLcolor'>" +
-								datum.cbpf +
-								"</span></strong> (" +
-								(chartState.selectedPartner === "total"
-									? "All Partners"
-									: chartState.selectedPartner ===
-												"National NGO" &&
-										  chartState.netFunding === 2
-										? "National Partners"
-										: chartState.selectedPartner) +
-								")<br><div style='margin:0px 0px 6px 0px;display:flex;flex-wrap:wrap;width:" +
-								lollipopTooltipWidth +
-								"px;'><div style='display:flex;flex:0 54%;white-space:pre;'>Allocations:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'>$" +
-								formatMoney0Decimals(thisTotalValue) +
-								"</div></div>Allocation Modalities:<div id=pbialpLollipopTooltipBar></div><div style='margin:0px;display:flex;flex-wrap:wrap;width:" +
-								lollipopTooltipWidth +
-								"px;'><div style='display:flex;flex:0 54%;white-space:pre;'>Standard <span style='color: #888;'>(" +
-								formatPercent(
-									thisStandardValue / thisTotalValue,
-								) +
-								")</span>:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'><span class='contributionColorDarkerHTMLcolor'>$" +
-								formatMoney0Decimals(thisStandardValue) +
-								"</span></div><div style='display:flex;flex:0 54%;white-space:pre;'>Reserve <span style='color: #888;'>(" +
-								formatPercent(
-									thisReserveValue / thisTotalValue,
-								) +
-								")</span>:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'><span class='contributionColorHTMLcolor'>$" +
-								formatMoney0Decimals(thisReserveValue) +
-								"</span></div><div style='display:flex;flex:0 54%;white-space:pre;'>Under Approval:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'><span class='pbialpUnderApprovalHTMLClass'>$" +
-								formatMoney0Decimals(thisUnderApprovalValue) +
-								"</span></div></div><div style='margin-top:6px;'>" +
-								tooltipChartTitle +
-								"<div><div id=pbialpLollipopTooltipChart></div>",
-						);
-
-					createTooltipBar(
-						"pbialpLollipopTooltipBar",
-						lollipopTooltipWidth,
-						thisTotalValue,
-						thisStandardValue,
-						thisReserveValue,
-					);
-
-					if (chartState.selectedPartner === "total") {
-						createTooltipChartGB(datum.parallelData);
-					} else {
-						createTooltipChartDC(datum.parallelData);
-					}
-				} else {
-					tooltip
-						.style("display", "block")
-						.html(
-							"<strong><span class='contributionColorDarkerHTMLcolor'>" +
-								datum.cbpf +
-								"</span></strong><br style='line-height:170%;'/>Partner: <strong>" +
-								(chartState.selectedPartner === "total"
-									? "All Partners"
-									: chartState.selectedPartner) +
-								"</strong><br><div style='margin:0px 0px 6px 0px;display:flex;flex-wrap:wrap;width:" +
-								lollipopTooltipWidth * 0.75 +
-								"px;'><div style='display:flex;flex:0 54%;white-space:pre;'>Allocations:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'><span class='contributionColorDarkerHTMLcolor'>$" +
-								formatMoney0Decimals(datum[thisTotal]) +
-								"</span></div><div style='display:flex;flex:0 54%;white-space:pre;'>Under Approval:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'><span class='contributionColorDarkerHTMLcolor'>$" +
-								formatMoney0Decimals(thisUnderApprovalValue) +
-								"</span></div></div>",
-						);
-				}
+				renderTooltip(datum.cbpf, {
+					partner: partnerName,
+					value,
+					percentage: datum.total ? value / datum.total : 0,
+					standard: isTotalSelected
+						? datum.standard
+						: (parallelDatum?.standard ?? 0),
+					reserve: isTotalSelected
+						? datum.reserve
+						: (parallelDatum?.reserve ?? 0),
+					underApproval: isTotalSelected
+						? datum.underApproval
+						: (parallelDatum?.underApproval ?? 0),
+				});
+				tooltip
+					.classed("pbialpParallelTooltip", true)
+					.style("display", "block");
 
 				const mouse = d3.pointer(event, lollipopPanel.main.node());
 
@@ -1056,7 +1007,9 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 
 				highlightParallel(data);
 
-				tooltip.style("display", "none");
+				tooltip
+					.classed("pbialpParallelTooltip", false)
+					.style("display", "none");
 			}
 
 			function clickTooltipRectangle(
@@ -1064,16 +1017,30 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				_event: MouseEvent,
 				datum: Datum,
 			) {
-				datum.clicked = !datum.clicked;
+				const wasClicked = datum.clicked;
+				data.forEach(d => {
+					d.clicked = false;
+				});
+				chartState.selectedCbpfs = [];
 
-				if (!datum.clicked) {
-					const index = chartState.selectedCbpfs.indexOf(datum.cbpf);
-					chartState.selectedCbpfs.splice(index, 1);
-				} else {
-					if (chartState.selectedCbpfs.indexOf(datum.cbpf) === -1) {
-						chartState.selectedCbpfs.push(datum.cbpf);
-					}
+				if (!wasClicked) {
+					datum.clicked = true;
+					chartState.selectedCbpfs.push(datum.cbpf);
 				}
+
+				cbpfGroup.style("opacity", function (d) {
+					return chartState.selectedCbpfs.indexOf(d.cbpf) > -1
+						? 1
+						: fadeOpacity;
+				});
+
+				groupYAxisLollipop
+					.selectAll<SVGGElement, string>(".tick")
+					.style("opacity", function (d) {
+						return chartState.selectedCbpfs.indexOf(d) > -1
+							? 1
+							: fadeOpacity;
+					});
 
 				cbpfGroup.each(function (d) {
 					d3.select(this)
@@ -1089,8 +1056,9 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				});
 
 				populateSelectedCbpfsDescriptionDiv();
+				lockedParallelCbpf = datum.clicked ? datum.cbpf : undefined;
 
-				highlightParallel(data, true);
+				highlightParallel(data, datum.cbpf);
 			}
 
 			//end of createLollipopChannel
@@ -1262,19 +1230,16 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.enter()
 				.append("g")
 				.attr("class", "pbialpCbpfParallelGroupAverage")
-				.attr("pointer-events", "none")
+				.attr("pointer-events", showAverage ? "all" : "none")
 				.style("opacity", showAverage ? 1 : 0);
 
 			cbpfParallelGroupAverageEnter
 				.append("path")
 				.attr("class", "pbialpCbpfParallelLineAverage")
+				.attr("pointer-events", "none")
 				.datum(function (d) {
 					return d;
 				})
-				.style("stroke", "#6d8383")
-				.style("stroke-width", "1px")
-				.style("stroke-dasharray", "2,2")
-				.style("fill", "none")
 				.attr("d", function (d) {
 					return lineGeneratorBase(d);
 				});
@@ -1292,12 +1257,14 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.enter()
 				.append("circle")
 				.attr("class", "pbialpParallelCircleAverage")
+				.attr("pointer-events", "all")
 				.attr("r", circleRadius)
 				.attr("cx", function (d) {
 					return xScaleParallel(d.partner) || 0;
 				})
 				.attr("cy", yScaleParallel(0))
-				.style("fill", "#6d8383");
+				.on("mouseover", mouseOverAverageCircle)
+				.on("mouseout", mouseOutSelectedCircles);
 
 			cbpfParallelGroupAverageEnter
 				.selectAll(null)
@@ -1312,6 +1279,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.enter()
 				.append("text")
 				.attr("class", "pbialpPercentagesText pbialpPercentagesAverage")
+				.attr("pointer-events", "none")
 				.attr("filter", "url(#backgroundFilter)")
 				.attr("x", function (d) {
 					return xScaleParallel(d.partner) || 0;
@@ -1423,62 +1391,6 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		}
 
 		function createBottomButtons() {
-			let netFundingGroup = bottomButtonsGroup
-				.selectAll<SVGGElement, boolean>(".pbialpNetFundingGroup")
-				.data([true]);
-
-			const netFundingGroupEnter = netFundingGroup
-				.enter()
-				.append("g")
-				.attr("class", "pbialpNetFundingGroup")
-				.attr(
-					"transform",
-					"translate(" +
-						(width - padding[1] - netFundingGroupPadding) +
-						"," +
-						(height - padding[2] / 2) +
-						")",
-				)
-				.style("cursor", "pointer")
-				.attr("pointer-events", "all");
-
-			netFundingGroupEnter
-				.append("rect")
-				.attr("width", 12)
-				.attr("height", 12)
-				.attr("rx", 2)
-				.attr("ry", 2)
-				.attr("x", -6)
-				.attr("y", -5)
-				.attr("fill", "white")
-				.attr("stroke", "darkslategray");
-
-			netFundingGroupEnter
-				.append("text")
-				.attr("class", "pbialpAverageTextControl")
-				.attr("x", 10)
-				.text("Net Funding*")
-				.attr("y", 5);
-
-			netFundingGroup = netFundingGroupEnter.merge(netFundingGroup);
-
-			let netFundingInnerCheck = netFundingGroup
-				.selectAll<SVGPolylineElement, boolean>(".netFundingInnerCheck")
-				.data([true]);
-
-			netFundingInnerCheck = netFundingInnerCheck
-				.enter()
-				.append("polyline")
-				.attr("class", "netFundingInnerCheck")
-				.style("stroke-width", "2px")
-				.attr("points", "-4,1 -1,4 4,-3")
-				.style("fill", "none")
-				.merge(netFundingInnerCheck)
-				.style(
-					"stroke",
-					chartState.netFunding === 2 ? "darkslategray" : "white",
-				);
-
 			let showAverageGroup = bottomButtonsGroup
 				.selectAll<SVGGElement, boolean>(".pbialpShowAverageGroup")
 				.data([true]);
@@ -1535,50 +1447,6 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.merge(showAverageInnerCheck)
 				.style("stroke", showAverage ? "darkslategray" : "white");
 
-			netFundingGroup.on("click", function () {
-				chartState.netFunding = 3 - chartState.netFunding;
-
-				netFundingInnerCheck.style(
-					"stroke",
-					chartState.netFunding === 2 ? "darkslategray" : "white",
-				);
-
-				buttonsDiv
-					.selectAll(".pbialpbuttonsPartners")
-					.filter(function (d) {
-						return d === "National NGO";
-					})
-					.html(
-						chartState.netFunding === 1
-							? "National NGO"
-							: "Nat. Partners",
-					)
-					.append("tspan")
-					.style("color", underApprovalColor)
-					.html(chartState.netFunding === 1 ? "" : "*");
-
-				svg.select(".pbialpLegendTextNetFunding").style(
-					"opacity",
-					chartState.netFunding === 1 ? 0 : 1,
-				);
-
-				data = processData(rawData);
-
-				data.forEach(function (d) {
-					if (chartState.selectedCbpfs.indexOf(d.cbpf) > -1) {
-						d.clicked = true;
-					}
-				});
-
-				recalculateAndResize();
-
-				createLollipopPanel(data);
-
-				createParallelPanel(data);
-
-				highlightParallel(data);
-			});
-
 			showAverageGroup.on("click", function () {
 				showAverage = !showAverage;
 
@@ -1589,19 +1457,78 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 
 				parallelPanel.main
 					.select(".pbialpCbpfParallelGroupAverage")
-					.style("opacity", showAverage ? 1 : 0);
+					.style("opacity", showAverage ? 1 : 0)
+					.attr("pointer-events", showAverage ? "all" : "none");
 			});
 
 			//end of createBottomButtons
 		}
 
-		function highlightParallel(data: Data, thisCbpf?: boolean) {
+		function setParallelFundHighlight(cbpf?: string) {
+			const groups = parallelPanel.main.selectAll<SVGGElement, Datum>(
+				".pbialpCbpfParallelGroup",
+			);
+
+			const highlightedCbpf = cbpf ?? lockedParallelCbpf;
+			groups.attr("pointer-events", d =>
+				!lockedParallelCbpf || d.cbpf === lockedParallelCbpf
+					? "all"
+					: "none",
+			);
+			groups.style("opacity", d =>
+				d.clicked || !highlightedCbpf || d.cbpf === highlightedCbpf
+					? 1
+					: fadeOpacity,
+			);
+			const highlightedGroups = groups.filter(
+				d => d.cbpf === highlightedCbpf,
+			);
+			const unhighlightedGroups = groups.filter(
+				d => d.cbpf !== highlightedCbpf,
+			);
+
+			highlightedGroups
+				.select("path")
+				.style("stroke", null)
+				.attr("class", "contributionColorStroke")
+				.style("stroke-width", "1px");
+
+			highlightedGroups
+				.selectAll<SVGCircleElement, ParallelDatum>("circle")
+				.style("fill", null)
+				.attr("class", "contributionColorFill")
+				.on("mouseover", mouseOverSelectedCircles)
+				.on("mouseout", mouseOutSelectedCircles);
+
+			unhighlightedGroups
+				.select("path")
+				.style("stroke", null)
+				.attr("class", "pbialpUnselectedPath")
+				.style("stroke-width", "1px");
+
+			unhighlightedGroups
+				.selectAll<SVGCircleElement, ParallelDatum>("circle")
+				.style("fill", null)
+				.attr("class", "pbialpUnselectedCircle")
+				.on("mouseover", mouseOverSelectedCircles)
+				.on("mouseout", mouseOutSelectedCircles);
+
+			if (highlightedCbpf) {
+				highlightedGroups.raise();
+			} else {
+				parallelPanel.main
+					.select(".pbialpCbpfParallelGroupAverage")
+					.raise();
+			}
+		}
+
+		function highlightParallel(data: Data, hoveredCbpf?: string) {
 			parallelPanel.main
 				.selectAll(".pbialpPercentagesAverage")
 				.style(
 					"opacity",
 					chartState.selectedCbpfs.length === 0 &&
-						thisCbpf === undefined
+						hoveredCbpf === undefined
 						? 1
 						: 0,
 				);
@@ -1627,43 +1554,13 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				return chartState.selectedCbpfs.indexOf(d.cbpf) > -1;
 			});
 
+			setParallelFundHighlight(hoveredCbpf);
+
 			const selectedGroups = parallelPanel.main
 				.selectAll<SVGGElement, Datum>(".pbialpCbpfParallelGroup")
 				.filter(function (d) {
 					return chartState.selectedCbpfs.indexOf(d.cbpf) > -1;
 				});
-
-			const unselectedGroups = parallelPanel.main
-				.selectAll<SVGGElement, Datum>(".pbialpCbpfParallelGroup")
-				.filter(function (d) {
-					return chartState.selectedCbpfs.indexOf(d.cbpf) === -1;
-				});
-
-			selectedGroups
-				.select("path")
-				.style("stroke", null)
-				.attr("class", "contributionColorStroke")
-				.style("stroke-width", "2px");
-
-			selectedGroups
-				.selectAll<SVGCircleElement, ParallelDatum>("circle")
-				.style("fill", null)
-				.attr("class", "contributionColorFill")
-				.on("mouseover", mouseOverSelectedCircles)
-				.on("mouseout", mouseOutSelectedCircles);
-
-			selectedGroups.raise();
-
-			unselectedGroups
-				.select("path")
-				.attr("class", "pbialpUnselectedPath")
-				.style("stroke-width", "1px");
-
-			unselectedGroups
-				.selectAll("circle")
-				.attr("class", "pbialpUnselectedCircle")
-				.on("mouseover", null)
-				.on("mouseout", null);
 
 			let labelsGroup = parallelPanel.main
 				.selectAll<SVGGElement, Datum>(".pbialpLabelsGroup")
@@ -1909,6 +1806,55 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 			//end of highlightSelectedParallel
 		}
 
+		function clickButtonsFunding(
+			_event: MouseEvent,
+			netFunding: NetFunding,
+		) {
+			chartState.netFunding = netFunding;
+
+			buttonsDiv
+				.selectAll<
+					HTMLButtonElement,
+					NetFunding
+				>(".pbialpNetFundingButton")
+				.classed("selected", d => d === chartState.netFunding);
+
+			buttonsDiv
+				.selectAll<HTMLButtonElement, AllOrgTypes>(
+					".pbialpbuttonsPartners",
+				)
+				.filter(d => d === "National NGO")
+				.html(
+					chartState.netFunding === 1
+						? "National NGO"
+						: "Nat. Partners",
+				)
+				.append("tspan")
+				.style("color", underApprovalColor)
+				.html(chartState.netFunding === 1 ? "" : "*");
+
+			svg.select(".pbialpLegendTextNetFunding").style(
+				"opacity",
+				chartState.netFunding === 1 ? 0 : 1,
+			);
+
+			data = processData(rawData);
+
+			data.forEach(function (d) {
+				if (chartState.selectedCbpfs.indexOf(d.cbpf) > -1) {
+					d.clicked = true;
+				}
+			});
+
+			recalculateAndResize();
+
+			createLollipopPanel(data);
+
+			createParallelPanel(data);
+
+			highlightParallel(data);
+		}
+
 		function clickButtonsPartnersRects(_event: MouseEvent, d: AllOrgTypes) {
 			if (chartState.selectedPartner === d) return;
 
@@ -1938,557 +1884,225 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.select<SVGGElement, Datum>(this.parentNode as SVGGElement)
 				.datum().cbpf;
 
-			if (datum.value) {
-				tooltip
-					.style("display", "block")
-					.html(
-						"<strong><span class='contributionColorDarkerHTMLcolor'>" +
-							thisCbpf +
-							"</span></strong><br style='line-height:170%;'/>Partner: <strong>" +
-							(datum.partner === "National NGO" &&
-							chartState.netFunding === 2
-								? "National Partners"
-								: datum.partner) +
-							"</strong><br style='line-height:170%;'/><div>Allocations: $" +
-							formatMoney0Decimals(datum.value) +
-							"<br>(" +
-							~~(datum.percentage * 10000) / 100 +
-							"% of total)</div><br style='line-height:170%;'/>Allocation modalities for this partner:<div id=pbialpParallelTooltipBar></div><div style='margin:0px;display:flex;flex-wrap:wrap;width:" +
-							parallelTooltipWidth +
-							"px;'><div style='display:flex;flex:0 54%;white-space:pre;'>Standard <span style='color: #888;'>(" +
-							formatPercent(datum.standard / datum.value) +
-							")</span>:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'><span class='contributionColorDarkerHTMLcolor'>$" +
-							formatMoney0Decimals(datum.standard) +
-							"</span></div><div style='display:flex;flex:0 54%;white-space:pre;'>Reserve <span style='color: #888;'>(" +
-							formatPercent(datum.reserve / datum.value) +
-							")</span>:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'><span class='contributionColorHTMLcolor'>$" +
-							formatMoney0Decimals(datum.reserve) +
-							"</span></div><div style='display:flex;flex:0 54%;white-space:pre;'>Under Approval:</div><div style='display:flex;flex:0 46%;justify-content:flex-end;'>$" +
-							formatMoney0Decimals(datum.underApproval) +
-							"</div></div>",
-					);
-
-				createTooltipBar(
-					"pbialpParallelTooltipBar",
-					parallelTooltipWidth,
-					datum.value,
-					datum.standard,
-					datum.reserve,
-				);
-			} else {
-				tooltip
-					.style("display", "block")
-					.html(
-						"<strong><span class='contributionColorDarkerHTMLcolor'>" +
-							thisCbpf +
-							"</span></strong><br style='line-height:170%;'/>Partner: " +
-							datum.partner +
-							"<br style='line-height:170%;'/>Allocations: $" +
-							formatMoney0Decimals(datum.value),
-					);
-			}
-
-			const mouse = d3.pointer(event, parallelPanel.main.node());
-
-			const thisBox = this.getBoundingClientRect();
-
-			const parallelPanelBox = parallelPanel.main
-				.node()!
-				.getBoundingClientRect();
-
-			const containerBox = containerDiv.node()!.getBoundingClientRect();
-
-			const tooltipBox = tooltip.node()!.getBoundingClientRect();
-
-			const thisOffsetTop = thisBox.top - containerBox.top;
-
-			const thisOffsetLeft =
-				parallelPanelBox.left -
-				containerBox.left +
-				(parallelPanelBox.width - tooltipBox.width) / 2;
-
+			setParallelFundHighlight(thisCbpf);
+			renderTooltip(thisCbpf, {
+				partner:
+					datum.partner === "National NGO" &&
+					chartState.netFunding === 2
+						? "National Partners"
+						: datum.partner,
+				value: datum.value,
+				percentage: datum.percentage,
+				standard: datum.standard,
+				reserve: datum.reserve,
+				underApproval: datum.underApproval,
+			});
 			tooltip
-				.style(
-					"top",
-					mouse[1] >
-						parallelPanel.height + padding[3] - tooltipBox.height
-						? thisOffsetTop - tooltipBox.height - 8 + "px"
-						: thisOffsetTop + 20 + "px",
-				)
-				.style("left", thisOffsetLeft + "px");
+				.classed("pbialpParallelTooltip", true)
+				.style("display", "block");
+			positionParallelTooltip(event, this);
 
 			//end of mouseOverSelectedCircles
 		}
 
-		function mouseOutSelectedCircles() {
-			tooltip.style("display", "none");
-		}
-
-		function createTooltipBar(
-			container: string,
-			containerWidth: number,
-			total: number,
-			property1: number,
-			property2: number,
+		function mouseOverAverageCircle(
+			this: SVGCircleElement,
+			event: MouseEvent,
+			datum: AverageDatum,
 		) {
-			const containerDiv = d3.select("#" + container);
-
-			containerDiv
-				.style("margin-bottom", "4px")
-				.style("margin-top", "4px")
-				.style("width", containerWidth + "px");
-
-			const scaleDiv = d3
-				.scaleLinear()
-				.domain([0, total])
-				.range([0, containerWidth]);
-
-			const div1 = containerDiv
-				.append("div")
-				.style("float", "left")
-				.classed("contributionColorDarkerHTMLbc", true)
-				.style("height", "14px")
-				.style("width", "0px")
-				.style(
-					"border-right",
-					scaleDiv(property1) < 1
-						? "0px solid white"
-						: "1px solid white",
-				);
-
-			div1.transition()
-				.duration(shortDuration)
-				.style("width", scaleDiv(property1) + "px");
-
-			const div2 = containerDiv
-				.append("div")
-				.classed("contributionColorHTMLbc", true)
-				.style("margin-left", "0px")
-				.style("height", "14px")
-				.style("width", "0px");
-
-			div2.transition()
-				.duration(shortDuration)
-				.style("margin-left", scaleDiv(property1) + 1 + "px")
-				.style("width", scaleDiv(property2) + "px");
-
-			//end of createTooltipBar
-		}
-
-		function createTooltipChartGB(datum: ParallelDatum[]) {
-			const tooltipSvgWidth = lollipopTooltipWidth,
-				tooltipSvgHeight = 100,
-				tooltipSvgpadding = [8, 130, 16, 4];
-
-			const tooltipSvg = d3
-				.select("#pbialpLollipopTooltipChart")
-				.append("svg")
-				.attr("width", tooltipSvgWidth)
-				.attr("height", tooltipSvgHeight);
-
-			const xScaleOuter = d3
-				.scaleBand()
-				.range([
-					tooltipSvgpadding[3],
-					tooltipSvgWidth - tooltipSvgpadding[1],
-				])
-				.domain(partnerList)
-				.paddingOuter(0)
-				.paddingInner(0.2);
-
-			const xScaleInner = d3
-				.scaleBand()
-				.range([0, xScaleOuter.bandwidth()])
-				.domain(modalities)
-				.paddingOuter(0.1)
-				.paddingInner(0.2);
-
-			const yScale = d3
-				.scaleLinear()
-				.range([
-					tooltipSvgHeight - tooltipSvgpadding[2],
-					tooltipSvgpadding[0],
-				])
-				.domain([
-					0,
-					d3.max(datum, function (d) {
-						return (
-							d3.max(modalities, function (e) {
-								return d[e];
-							}) || 0
-						);
-					}) || 0,
-				]);
-
-			const classScale = d3
-				.scaleOrdinal<string, string>()
-				.domain(modalities)
-				.range([
-					"contributionColorDarkerFill",
-					"contributionColorFill",
-				]);
-
-			const axisNameScale = d3
-				.scaleOrdinal<string, string>()
-				.domain(modalities)
-				.range(["Standard", "Reserve"]);
-
-			const tooltipYAxis = d3
-				.axisRight(yScale)
-				.ticks(3, formatSIaxes)
-				.tickSizeInner(
-					-(
-						tooltipSvgWidth -
-						tooltipSvgpadding[1] -
-						tooltipSvgpadding[3]
-					),
-				);
-
-			const tooltipGY = tooltipSvg
-				.append("g")
-				.attr("class", "pbialpTooltipGroupedBarYAxis")
-				.attr(
-					"transform",
-					"translate(" +
-						(tooltipSvgWidth - tooltipSvgpadding[1]) +
-						",0)",
-				)
-				.call(tooltipYAxis);
-
-			tooltipGY
-				.selectAll(".tick")
-				.filter(function (d) {
-					return d === 0;
-				})
-				.remove();
-
-			const groups = tooltipSvg
-				.selectAll(null)
-				.data(datum)
-				.enter()
-				.append("g")
-				.attr("transform", function (d) {
-					return "translate(" + xScaleOuter(d.partner) + ",0)";
-				});
-
-			groups
-				.selectAll(null)
-				.data(function (d) {
-					return modalities.map(function (e) {
-						return {
-							key: e,
-							value: d[e],
-						};
-					});
-				})
-				.enter()
-				.append("rect")
-				.attr("x", function (d) {
-					return xScaleInner(d.key) || 0;
-				})
-				.attr("width", xScaleInner.bandwidth())
-				.attr("class", function (d) {
-					return classScale(d.key);
-				})
-				.attr("y", yScale(0))
-				.attr("height", 0)
-				.transition()
-				.duration(shortDuration)
-				.attr("y", function (d) {
-					return yScale(d.value);
-				})
-				.attr("height", function (d) {
-					return (
-						tooltipSvgHeight -
-						tooltipSvgpadding[2] -
-						yScale(d.value)
-					);
-				});
-
-			groups
-				.append("line")
-				.attr("y1", tooltipSvgHeight - tooltipSvgpadding[2])
-				.attr("y2", tooltipSvgHeight - tooltipSvgpadding[2])
-				.attr("x1", 0)
-				.attr("x2", xScaleOuter.bandwidth())
-				.style("stroke-width", "1px")
-				.style("stroke", "darkslategray");
-
-			const legend = tooltipSvg
-				.selectAll(null)
-				.data(modalities)
-				.enter()
-				.append("g")
-				.attr("transform", function (_, i) {
-					return (
-						"translate(" +
-						(tooltipSvgWidth - tooltipSvgpadding[1] + 40) +
-						"," +
-						(15 + i * 20) +
-						")"
-					);
-				});
-
-			legend
-				.append("rect")
-				.attr("width", 10)
-				.attr("height", 10)
-				.style("stroke", "darkslategray")
-				.attr("class", function (d) {
-					return classScale(d);
-				});
-
-			legend
-				.append("text")
-				.attr("y", 9)
-				.attr("x", 14)
-				.attr("class", "pbialpTooltipLegend")
-				.text(function (d) {
-					return axisNameScale(d);
-				});
-
-			const tooltipXAxis = d3
-				.axisBottom(xScaleOuter)
-				.tickPadding(0)
-				.tickFormat(function (d) {
-					return d === "National NGO" && chartState.netFunding === 2
-						? "Nat. Partners"
-						: partnersTextScale(d);
-				});
-
-			tooltipSvg
-				.append("g")
-				.attr("class", "pbialpTooltipGroupedBarXAxis")
-				.attr(
-					"transform",
-					"translate(0," +
-						(tooltipSvgHeight - tooltipSvgpadding[2]) +
-						")",
-				)
-				.call(tooltipXAxis);
-
-			//end of createTooltipChartGB
-		}
-
-		function createTooltipChartDC(datum: ParallelDatum[]) {
-			const tooltipSvgWidth = lollipopTooltipWidth,
-				tooltipSvgHeight = 100,
-				tooltipSvgpadding = [4, 110, 16, 4],
-				donutRadius =
-					(tooltipSvgHeight -
-						tooltipSvgpadding[0] -
-						tooltipSvgpadding[2]) /
-					2;
-
-			const pie = d3
-				.pie<DonutDatum["values"][number]>()
-				.sort(function (a, b) {
-					if (a.partner === chartState.selectedPartner) {
-						return -1;
-					} else if (b.partner === chartState.selectedPartner) {
-						return 1;
-					} else {
-						return b.value - a.value;
-					}
-				})
-				.value(function (d) {
-					return d.value;
-				});
-
-			const arcSel = d3
-				.arc<d3.PieArcDatum<DonutDatum["values"][number]>>()
-				.outerRadius(donutRadius)
-				.innerRadius(donutRadius - 20);
-
-			const arc = d3
-				.arc<d3.PieArcDatum<DonutDatum["values"][number]>>()
-				.outerRadius(donutRadius - 4)
-				.innerRadius(donutRadius - 16);
-
-			const donutData: DonutDatum[] = [];
-
-			modalities.forEach(function (d) {
-				donutData.push({
-					modality: d,
-					values: datum
-						.map(function (e) {
-							return {
-								partner: e.partner,
-								value: e[d],
-							};
-						})
-						.filter(function (e) {
-							return e.value;
-						}),
-				});
+			setParallelFundHighlight();
+			renderTooltip("All funds", {
+				partner:
+					datum.partner === "National NGO" &&
+					chartState.netFunding === 2
+						? "National Partners"
+						: datum.partner,
+				value: datum.total,
+				percentage: datum.percentage,
 			});
+			tooltip
+				.classed("pbialpParallelTooltip", true)
+				.style("display", "block");
+			positionParallelTooltip(event, this);
+		}
 
-			const tooltipSvg = d3
-				.select("#pbialpLollipopTooltipChart")
-				.append("svg")
-				.attr("width", tooltipSvgWidth)
-				.attr("height", tooltipSvgHeight);
+		function mouseOutSelectedCircles() {
+			setParallelFundHighlight();
+			tooltip
+				.classed("pbialpParallelTooltip", false)
+				.style("display", "none");
+		}
 
-			const xScaleTooltip = d3
-				.scalePoint()
-				.range([
-					tooltipSvgpadding[3],
-					tooltipSvgWidth - tooltipSvgpadding[1],
-				])
-				.domain(modalities)
-				.padding(0.5);
+		function renderTooltip(cbpf: string, datum: TooltipDatum) {
+			tooltip.html(null);
 
-			const tooltipGroups = tooltipSvg
-				.selectAll(null)
-				.data(donutData)
-				.enter()
-				.append("g")
-				.attr("transform", function (d) {
-					return (
-						"translate(" +
-						xScaleTooltip(d.modality) +
-						"," +
-						(tooltipSvgpadding[0] +
-							(tooltipSvgHeight - tooltipSvgpadding[2]) / 2) +
-						")"
-					);
-				});
+			const header = tooltip
+				.append("div")
+				.attr("class", "pbialpTooltipHeader");
+			header.append("div").attr("class", "pbialpTooltipFund").text(cbpf);
+			header
+				.append("div")
+				.attr("class", "pbialpTooltipPartner")
+				.text(datum.partner);
 
-			const donutSlice = tooltipGroups
-				.selectAll(null)
-				.data(function (d) {
-					return pie(d.values);
-				})
-				.enter()
-				.append("g");
+			const summary = tooltip
+				.append("div")
+				.attr("class", "pbialpTooltipSummary");
+			summary
+				.append("div")
+				.attr("class", "pbialpTooltipSectionLabel")
+				.text("Allocations");
+			summary
+				.append("div")
+				.attr("class", "pbialpTooltipValue")
+				.text("$" + formatMoney0Decimals(datum.value));
+			summary
+				.append("div")
+				.attr("class", "pbialpTooltipShare")
+				.text(
+					formatPercentTwoDecimals(datum.percentage) +
+						(cbpf === "All funds"
+							? " of all funds total"
+							: " of fund total"),
+				);
 
-			donutSlice
-				.append("path")
-				.style("stroke", "#f1f1f1")
-				.attr("class", function (d) {
-					return partnersColorsScale(d.data.partner);
-				})
-				.transition()
-				.duration(shortDuration)
-				.attrTween("d", function (d) {
-					const i = d3.interpolate(
-						{
-							startAngle: 0,
-							endAngle: 0,
-						},
-						d,
-					);
-					if (d.data.partner === chartState.selectedPartner) {
-						return function (t) {
-							return arcSel(i(t))!;
-						};
-					} else {
-						return function (t) {
-							return arc(i(t))!;
-						};
-					}
-				});
+			if (
+				!datum.value ||
+				datum.standard === undefined ||
+				datum.reserve === undefined ||
+				datum.underApproval === undefined
+			) {
+				return;
+			}
 
-			tooltipGroups
-				.append("text")
-				.attr("class", "pbialpSlicePercent")
-				.attr("text-anchor", "middle")
-				.attr("y", 4)
-				.text(function (d) {
-					if (!d.values.length) {
-						return "No Value";
-					} else {
-						const total = d3.sum(d.values, function (e) {
-							return e.value;
-						});
-						const thisPartner = d.values.find(function (e) {
-							return e.partner === chartState.selectedPartner;
-						});
-						if (thisPartner) {
-							return formatPercent(thisPartner.value / total);
-						} else {
-							return formatPercent(0);
-						}
-					}
-				});
+			const breakdown = tooltip
+				.append("div")
+				.attr("class", "pbialpTooltipBreakdown");
+			breakdown
+				.append("div")
+				.attr("class", "pbialpTooltipSectionLabel")
+				.text("Allocation modalities");
 
-			const legend = tooltipSvg
-				.selectAll(null)
-				.data(partnerList)
-				.enter()
-				.append("g")
-				.attr("transform", function (_, i) {
-					return (
-						"translate(" +
-						(tooltipSvgWidth - tooltipSvgpadding[1] + 25) +
-						"," +
-						(10 + i * 20) +
-						")"
-					);
-				});
+			const bar = breakdown
+				.append("div")
+				.attr("class", "pbialpTooltipBar");
+			createParallelTooltipBar(
+				bar.node()!,
+				datum.value,
+				datum.standard,
+				datum.reserve,
+			);
 
-			legend
-				.append("rect")
-				.attr("width", 10)
-				.attr("height", 10)
-				.style("stroke", "darkslategray")
-				.attr("class", function (d) {
-					return partnersColorsScale(d);
-				});
+			const rows: {
+				label: string;
+				value: number;
+				share?: string;
+			}[] = [
+				{
+					label: "Standard",
+					value: datum.standard,
+					share: formatPercent(datum.standard / datum.value),
+				},
+				{
+					label: "Reserve",
+					value: datum.reserve,
+					share: formatPercent(datum.reserve / datum.value),
+				},
+				{ label: "Under approval", value: datum.underApproval },
+			];
 
-			legend
-				.append("text")
-				.attr("y", 9)
-				.attr("x", 14)
-				.attr("class", "pbialpTooltipLegendDonut")
-				.text(function (d) {
-					const bullet =
-						d === chartState.selectedPartner ? " \u2190" : "";
-					return (
-						(d === "National NGO" && chartState.netFunding === 2
-							? "Nat. Part."
-							: partnersTextScale(d)) + bullet
-					);
-				});
+			rows.forEach(row => {
+				const rowElement = breakdown
+					.append("div")
+					.attr("class", "pbialpTooltipRow");
+				const rowLabel = rowElement
+					.append("div")
+					.attr("class", "pbialpTooltipRowLabel");
 
-			const tooltipAxis = d3.axisBottom(xScaleTooltip).tickPadding(0);
+				rowLabel.append("span").text(row.label);
+				if (row.share) {
+					rowLabel
+						.append("span")
+						.attr("class", "pbialpTooltipRowShare")
+						.text(row.share);
+				}
 
-			tooltipSvg
-				.append("g")
-				.attr("class", "pbialpTooltipDonutXAxis")
-				.attr(
-					"transform",
-					"translate(0," +
-						(tooltipSvgHeight - tooltipSvgpadding[2]) +
-						")",
-				)
-				.call(tooltipAxis);
+				rowElement
+					.append("span")
+					.attr("class", "pbialpTooltipRowValue")
+					.text("$" + formatMoney0Decimals(row.value));
+			});
+		}
 
-			//end of createTooltipChartDC
+		function positionParallelTooltip(
+			event: MouseEvent,
+			anchor: SVGCircleElement,
+		) {
+			const host = containerDiv.node()!;
+			const hostBox = host.getBoundingClientRect();
+			const tooltipBox = tooltip.node()!.getBoundingClientRect();
+			const anchorBox = anchor.getBoundingClientRect();
+			const margin = 12;
+			const gap = 14;
+
+			const maxLeft = Math.max(
+				margin,
+				window.innerWidth - tooltipBox.width - margin,
+			);
+			const left = Math.max(
+				margin,
+				Math.min(event.clientX - tooltipBox.width / 2, maxLeft),
+			);
+
+			const anchorY = anchorBox.top + anchorBox.height / 2;
+			const spaceBelow = window.innerHeight - anchorY - gap - margin;
+			const spaceAbove = anchorY - gap - margin;
+			const placeBelow =
+				spaceBelow >= tooltipBox.height || spaceBelow >= spaceAbove;
+			const proposedTop = placeBelow
+				? anchorY + gap
+				: anchorY - tooltipBox.height - gap;
+			const maxTop = Math.max(
+				margin,
+				window.innerHeight - tooltipBox.height - margin,
+			);
+			const top = Math.max(margin, Math.min(proposedTop, maxTop));
+
+			tooltip
+				.style("left", left - hostBox.left - host.clientLeft + "px")
+				.style("top", top - hostBox.top - host.clientTop + "px");
+		}
+
+		function createParallelTooltipBar(
+			container: HTMLDivElement,
+			total: number,
+			standard: number,
+			reserve: number,
+		) {
+			const bar = d3.select(container);
+			const standardWidth = Math.max(
+				0,
+				Math.min(100, (standard / total) * 100),
+			);
+			const reserveWidth = Math.max(
+				0,
+				Math.min(100 - standardWidth, (reserve / total) * 100),
+			);
+
+			bar.append("div")
+				.classed("pbialpTooltipBarSegment", true)
+				.classed("contributionColorDarkerHTMLbc", true)
+				.style("width", standardWidth + "%");
+			bar.append("div")
+				.classed("pbialpTooltipBarSegment", true)
+				.classed("contributionColorHTMLbc", true)
+				.style("width", reserveWidth + "%");
 		}
 
 		function populateSelectedCbpfsDescriptionDiv() {
 			selectionDescriptionDiv.html(function () {
 				if (chartState.selectedCbpfs.length === 0) return null;
-				const cbpfsList = chartState.selectedCbpfs
-					.sort(function (a, b) {
-						return a.toLowerCase() < b.toLowerCase()
-							? -1
-							: a.toLowerCase() > b.toLowerCase()
-								? 1
-								: 0;
-					})
-					.reduce(function (acc, curr, index) {
-						return (
-							acc +
-							(index >= chartState.selectedCbpfs.length - 2
-								? index > chartState.selectedCbpfs.length - 2
-									? curr
-									: curr + " and "
-								: curr + ", ")
-						);
-					}, "");
-				return "Selected CBPFs: " + cbpfsList;
+				return "Selected CBPF: " + chartState.selectedCbpfs;
 			});
 
 			//end of populateSelectedCbpfsDescriptionDiv
@@ -2531,18 +2145,6 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 			"transform",
 			"translate(" + padding[3] + "," + (height - padding[2] / 1.5) + ")",
 		);
-
-		svg.select(".pbialpNetFundingGroup")
-			.transition()
-			.duration(shortDuration)
-			.attr(
-				"transform",
-				"translate(" +
-					(width - padding[1] - netFundingGroupPadding) +
-					"," +
-					(height - padding[2] / 2) +
-					")",
-			);
 
 		svg.select(".pbialpShowAverageGroup")
 			.transition()

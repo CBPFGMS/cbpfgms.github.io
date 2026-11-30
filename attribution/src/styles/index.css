@@ -276,13 +276,29 @@ h1 {
 .pbialpButtonsDiv {
 	display: flex;
 	flex-direction: row;
+	flex-wrap: wrap;
 	gap: 6px;
 	align-items: center;
 	justify-content: flex-start;
 	width: 100%;
 }
 
-.pbialpbuttonsPartners {
+.pbialpFundingButtons,
+.pbialpPartnerButtons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	flex: 0 0 auto;
+}
+
+.pbialpPartnerButtons {
+	justify-content: flex-start;
+	margin-right: auto;
+}
+
+.pbialpbuttonsPartners,
+.pbialpNetFundingButton {
 	border-radius: 8px;
 	border: 1px solid #dedede;
 	padding: 0.5em 1.2em;
@@ -293,16 +309,20 @@ h1 {
 	cursor: pointer;
 	transition: border-color 0.25s;
 }
-.pbialpbuttonsPartners:hover {
+.pbialpbuttonsPartners:hover,
+.pbialpNetFundingButton:hover {
 	border-color: color-mix(in srgb, var(--donor-color) 75%, black);
 	background-color: #f1f3f5;
 }
 .pbialpbuttonsPartners:focus,
-.pbialpbuttonsPartners:focus-visible {
+.pbialpbuttonsPartners:focus-visible,
+.pbialpNetFundingButton:focus,
+.pbialpNetFundingButton:focus-visible {
 	outline: none;
 }
 
-.pbialpbuttonsPartners.selected {
+.pbialpbuttonsPartners.selected,
+.pbialpNetFundingButton.selected {
 	background-color: color-mix(in srgb, var(--donor-color) 80%, black);
 	color: white;
 }
