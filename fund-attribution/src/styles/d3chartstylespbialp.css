@@ -233,18 +233,9 @@ p#pbialpd3chartTitle {
 	pointer-events: none;
 }
 
-.pbialpUnselectedPath {
-	stroke: #f2f2f2;
-}
-
-.pbialpUnselectedCircle {
-	fill: #f2f2f2;
-}
-
-.pbialpAverageTextControl,
-.pbialpLegendText {
+.pbialpAverageTextControl {
 	font-family: "Roboto", sans-serif;
-	font-size: 10px;
+	font-size: 11px;
 	fill: #666;
 }
 
@@ -395,4 +386,31 @@ p#pbialpd3chartTitle {
 .pbialpfundsDivTitle {
 	margin-bottom: 8px;
 	font-weight: bold;
+}
+
+.pbialpPanelsContainerDiv {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	justify-content: center;
+}
+
+.pbialpSummaryDiv {
+	width: 50%;
+	background-color: green;
+}
+
+.pbialpSvgDiv {
+	width: 60%;
+}
+
+.pbialpLegendTextNetFunding {
+	font-family: "Roboto", sans-serif;
+	font-size: 16px;
+}
+
+.pbialpButtonsDiv {
+	margin-bottom: 16px;
+	justify-content: center;
+	display: flex;
 }

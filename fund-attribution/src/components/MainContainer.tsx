@@ -143,11 +143,6 @@ function MainContainer({ fund }: MainContainerProps) {
 	const hasNoAttributions = attributions.global.percentage === 0;
 	const hasNoData = targetedAndReachedTotal.targeted.total === 0;
 
-	// const { flagSrc, faviconFlag } = getFlagSrc({
-	// 	fund,
-	// 	lists,
-	// });
-
 	const lollipopData = useMemo(
 		() =>
 			processLollipopData({

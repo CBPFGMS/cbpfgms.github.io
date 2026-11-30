@@ -1868,20 +1868,6 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 					return chartState.selectedPartner.indexOf(d) === -1;
 				});
 
-			const selectedAverage = parallelPanel.main
-				.select(".pbialpCbpfParallelGroupAverage")
-				.selectAll<SVGTextElement, AverageDatum>("text")
-				.filter(function (d) {
-					return chartState.selectedPartner.indexOf(d.partner) > -1;
-				});
-
-			const unselectedAverage = parallelPanel.main
-				.select(".pbialpCbpfParallelGroupAverage")
-				.selectAll<SVGTextElement, AverageDatum>("text")
-				.filter(function (d) {
-					return chartState.selectedPartner.indexOf(d.partner) === -1;
-				});
-
 			const selectedPercentageText = parallelPanel.main
 				.selectAll<
 					SVGTextElement,
@@ -1912,15 +1898,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 						highlightColor,
 				);
 
-			selectedAverage.style(
-				"fill",
-				d3.color(highlightColor)?.darker(0.5).formatHex() ??
-					highlightColor,
-			);
-
 			selectedPercentageText.style("fill", highlightColor);
-
-			unselectedAverage.style("fill", null);
 
 			unselectedPartnerGroups.select("line").style("stroke", null);
 
