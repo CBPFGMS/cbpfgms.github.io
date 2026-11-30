@@ -2304,6 +2304,9 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				temporaryOriginalObject[
 					("standard-" + row.OrganizationType) as OrgTypes
 				] += +row.ApprovedStandardBudget;
+				temporaryOriginalObject[
+					("underApproval-" + row.OrganizationType) as OrgTypes
+				] += +row.PipelineBudget;
 
 				aggregatedAllocations.push(temporaryOriginalObject);
 

@@ -77,7 +77,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		percentagePadding = 22,
 		formatMoney0Decimals = d3.format(",.0f"),
 		formatPercent = d3.format(".0%"),
-		formatPercentTwoDecimals = d3.format(".2%"),
+		formatPercentOneDecimal = d3.format(".1%"),
 		duration = 1000,
 		chartState: ChartState = {
 			selectedPartner: "total",
@@ -379,6 +379,37 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 					return "(" + d.roundPercentage + "%)";
 				});
 
+			cbpfParallelGroupEnter
+				.selectAll(null)
+				.data(
+					function (d) {
+						return d.parallelData;
+					},
+					function (d) {
+						return d?.partner ?? "";
+					},
+				)
+				.enter()
+				.append("rect")
+				.attr("class", "pbialpTooltipRect")
+				.style("opacity", "0")
+				.style("pointer-events", "all")
+				.attr("x", function (d) {
+					return (
+						(xScaleParallel(d.partner) || 0) -
+						xScaleParallel.step() / 2 +
+						"px"
+					);
+				})
+				.attr("y", yScaleParallel.range()[1] + "px")
+				.attr("width", xScaleParallel.step() + "px")
+				.attr(
+					"height",
+					yScaleParallel.range()[0] -
+						yScaleParallel.range()[1] +
+						"px",
+				);
+
 			cbpfParallelGroup = cbpfParallelGroupEnter.merge(cbpfParallelGroup);
 
 			cbpfParallelGroup
@@ -443,8 +474,24 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 					},
 				);
 
-			circles
-				.on("mouseover", mouseOverSelectedCircles)
+			const tooltipRects = cbpfParallelGroup
+				.selectAll<SVGRectElement, ParallelDatum>(".pbialpTooltipRect")
+				.data(
+					function (d) {
+						return d.parallelData;
+					},
+					function (d) {
+						return d.partner;
+					},
+				);
+
+			tooltipRects
+				.on("mouseover", function (event, d) {
+					const thisCircle = circles.filter(
+						e => e.partner === d.partner,
+					);
+					mouseOverSelectedCircles(thisCircle.node()!, event, d);
+				})
 				.on("mouseout", mouseOutSelectedCircles);
 
 			circles
@@ -495,18 +542,21 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		}
 
 		function mouseOverSelectedCircles(
-			this: SVGCircleElement,
+			thisCircle: SVGCircleElement,
 			event: MouseEvent,
 			datum: ParallelDatum,
 		) {
 			const thisCbpf = d3
-				.select<SVGGElement, Datum>(this.parentNode as SVGGElement)
+				.select<
+					SVGGElement,
+					Datum
+				>(thisCircle.parentNode as SVGGElement)
 				.datum().cbpf;
 
 			setCategoryHighlight(datum.partner);
 			renderParallelTooltip(thisCbpf, datum);
 			tooltip.style("display", "block");
-			positionTooltip(event, this);
+			positionTooltip(event, thisCircle);
 
 			//end of mouseOverSelectedCircles
 		}
@@ -518,16 +568,18 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 
 		function setCategoryHighlight(partner?: OrgTypes) {
 			parallelPanel.main
-				.selectAll<SVGCircleElement, ParallelDatum>(
-					".pbialpParallelPoint",
-				)
+				.selectAll<
+					SVGCircleElement,
+					ParallelDatum
+				>(".pbialpParallelPoint")
 				.classed("is-category-highlighted", function (d) {
 					return d.partner === partner;
 				});
 			parallelPanel.main
-				.selectAll<SVGTextElement, ParallelDatum>(
-					".pbialpPercentagesText",
-				)
+				.selectAll<
+					SVGTextElement,
+					ParallelDatum
+				>(".pbialpPercentagesText")
 				.classed("is-category-highlighted", function (d) {
 					return d.partner === partner;
 				});
@@ -550,10 +602,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.append("div")
 				.attr("class", "pbialpTooltipHeader");
 
-			header
-				.append("div")
-				.attr("class", "pbialpTooltipFund")
-				.text(cbpf);
+			header.append("div").attr("class", "pbialpTooltipFund").text(cbpf);
 			header
 				.append("div")
 				.attr("class", "pbialpTooltipPartner")
@@ -575,69 +624,93 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.append("div")
 				.attr("class", "pbialpTooltipShare")
 				.text(
-					formatPercentTwoDecimals(datum.percentage) + " of fund total",
+					datum.percentage
+						? formatPercentOneDecimal(datum.percentage) +
+								" of fund total"
+						: "",
 				);
 
-			if (!datum.value) return;
+			if (datum.value) {
+				const breakdown = tooltip
+					.append("div")
+					.attr("class", "pbialpTooltipBreakdown");
 
-			const breakdown = tooltip
-				.append("div")
-				.attr("class", "pbialpTooltipBreakdown");
+				breakdown
+					.append("div")
+					.attr("class", "pbialpTooltipSectionLabel")
+					.text("Allocation modalities");
 
-			breakdown
-				.append("div")
-				.attr("class", "pbialpTooltipSectionLabel")
-				.text("Allocation modalities");
+				const bar = breakdown
+					.append("div")
+					.attr("class", "pbialpTooltipBar");
 
-			const bar = breakdown
-				.append("div")
-				.attr("class", "pbialpTooltipBar");
+				createTooltipBar(
+					bar.node()!,
+					datum.value,
+					datum.standard,
+					datum.reserve,
+				);
 
-			createTooltipBar(
-				bar.node()!,
-				datum.value,
-				datum.standard,
-				datum.reserve,
-			);
+				const rows = [
+					{
+						label: "Standard",
+						value: datum.standard,
+						share: formatPercent(datum.standard / datum.value),
+					},
+					{
+						label: "Reserve",
+						value: datum.reserve,
+						share: formatPercent(datum.reserve / datum.value),
+					},
+					{ label: "Under approval", value: datum.underApproval },
+				];
 
-			const rows = [
-				{
-					label: "Standard",
-					value: datum.standard,
-					share: formatPercent(datum.standard / datum.value),
-				},
-				{
-					label: "Reserve",
-					value: datum.reserve,
-					share: formatPercent(datum.reserve / datum.value),
-				},
-				{ label: "Under approval", value: datum.underApproval },
-			];
+				rows.forEach(function (row) {
+					const rowElement = breakdown
+						.append("div")
+						.attr("class", "pbialpTooltipRow");
+					const rowLabel = rowElement
+						.append("div")
+						.attr("class", "pbialpTooltipRowLabel");
 
-			rows.forEach(function (row) {
+					rowLabel.append("span").text(row.label);
+					if (row.share) {
+						rowLabel
+							.append("span")
+							.attr("class", "pbialpTooltipRowShare")
+							.text(row.share);
+					}
+
+					rowElement
+						.append("span")
+						.attr("class", "pbialpTooltipRowValue")
+						.text("$" + formatMoney0Decimals(row.value));
+				});
+			}
+
+			if (datum.value === 0 && datum.underApproval) {
+				const breakdown = tooltip
+					.append("div")
+					.attr("class", "pbialpTooltipBreakdown");
+
 				const rowElement = breakdown
 					.append("div")
 					.attr("class", "pbialpTooltipRow");
+
 				const rowLabel = rowElement
 					.append("div")
 					.attr("class", "pbialpTooltipRowLabel");
 
-				rowLabel.append("span").text(row.label);
-				if (row.share) {
-					rowLabel
-						.append("span")
-						.attr("class", "pbialpTooltipRowShare")
-						.text(row.share);
-				}
+				rowLabel.append("span").text("Under approval");
 
 				rowElement
 					.append("span")
 					.attr("class", "pbialpTooltipRowValue")
-					.text("$" + formatMoney0Decimals(row.value));
-			});
+					.text("$" + formatMoney0Decimals(datum.underApproval));
+			}
 		}
 
-		function positionTooltip(event: MouseEvent, anchor: SVGCircleElement) {
+		function positionTooltip(_event: MouseEvent, anchor: SVGCircleElement) {
 			const host = containerDiv.node()!;
 			const hostBox = host.getBoundingClientRect();
 			const tooltipBox = tooltip.node()!.getBoundingClientRect();
@@ -651,7 +724,10 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 			);
 			const left = Math.max(
 				margin,
-				Math.min(event.clientX - tooltipBox.width / 2, maxLeft),
+				Math.min(
+					anchorBox.left + anchorBox.width / 2 - tooltipBox.width / 2,
+					maxLeft,
+				),
 			);
 
 			const anchorY = anchorBox.top + anchorBox.height / 2;
@@ -778,6 +854,9 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				temporaryOriginalObject[
 					("standard-" + row.OrganizationType) as OrgTypes
 				] += +row.ApprovedStandardBudget;
+				temporaryOriginalObject[
+					("underApproval-" + row.OrganizationType) as OrgTypes
+				] += +row.PipelineBudget;
 
 				aggregatedAllocations.push(temporaryOriginalObject);
 
