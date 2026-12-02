@@ -13,6 +13,7 @@ import NorthIcon from "@mui/icons-material/North";
 import IconsLegend from "./IconsLegend";
 import colors from "../utils/colors";
 import AttributionCardExplanation from "./AttributionCardExplanation";
+import Button from "@mui/material/Button";
 
 type AttributionCardsContainerProps = {
 	attributions: Attributions;
@@ -96,6 +97,10 @@ function AttributionCardsContainer({
 		}
 	}
 
+	function handleSelectAll() {
+		setFunds(allFunds);
+	}
+
 	return (
 		<Box
 			sx={{
@@ -128,7 +133,7 @@ function AttributionCardsContainer({
 					sx={{
 						width: "100%",
 						display: "flex",
-						alignItems: "baseline",
+						alignItems: "center",
 						flexDirection: "row",
 					}}
 				>
@@ -148,19 +153,18 @@ function AttributionCardsContainer({
 							fontWeight: 400,
 							fontSize: "0.85em",
 							color: `color-mix(in srgb, ${colors.donorColor} 85%, black)`,
-							marginLeft: "0.5em",
-							padding: 0,
-							border: 0,
-							background: "none",
+							marginLeft: "1em",
+							padding: "0.2em 0.5em",
+							borderRadius: "4px",
+							border: `1px solid color-mix(in srgb, ${colors.donorColor} 50%, white)`,
+							background: `color-mix(in srgb, ${colors.donorColor} 3%, white)`,
 							cursor: "pointer",
-							"&:hover": { textDecoration: "underline" },
-							"&:focus-visible": {
-								outline: "2px solid currentColor",
-								outlineOffset: 3,
+							"&:hover": {
+								background: `color-mix(in srgb, ${colors.donorColor} 8%, white)`,
 							},
 						}}
 					>
-						(click here for explanation)
+						click for explanation
 					</Typography>
 				</Box>
 				<Box
@@ -221,6 +225,19 @@ function AttributionCardsContainer({
 							</ToggleButton>
 						))}
 					</ToggleButtonGroup>
+					<Box
+						sx={{
+							paddingLeft: "2em",
+						}}
+					>
+						<Button
+							variant="outlined"
+							onClick={handleSelectAll}
+							disabled={funds.length === allFunds.length}
+						>
+							Select All
+						</Button>
+					</Box>
 				</Box>
 			</Box>
 			<Grid

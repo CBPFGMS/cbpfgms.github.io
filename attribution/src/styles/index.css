@@ -1,6 +1,7 @@
 :root {
 	--donor-color: #9063cd;
-	/* IMPORTANT: change colors.ts as well */
+	/* IMPORTANT: change colors.ts and fund's index.css as well */
+	--fund-color: #e56a54;
 }
 
 #attributionroot {
@@ -124,6 +125,15 @@ h1 {
 	color: #185fa5;
 	border-color: #b5d4f4 !important;
 	background: #edf5fd;
+}
+.attrib-rb-fund {
+	color: color-mix(in srgb, var(--fund-color) 85%, black);
+	border-color: color-mix(in srgb, var(--fund-color) 80%, white) !important;
+	background: color-mix(in srgb, var(--fund-color) 3%, white);
+}
+.attrib-rb-fund:hover {
+	background: color-mix(in srgb, var(--fund-color) 8%, white);
+	color: color-mix(in srgb, var(--fund-color) 85%, black);
 }
 .attrib-remove-btn {
 	font-size: 14px;

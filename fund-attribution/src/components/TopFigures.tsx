@@ -68,7 +68,9 @@ function TopFigures({ data, attribution, fundName }: TopFiguresProps) {
 
 	const reachedPct =
 		data.targeted > 0
-			? ((data.reached / data.targeted) * 100).toFixed(1) + "%"
+			? data.reached
+				? ((data.reached / data.targeted) * 100).toFixed(1) + "%"
+				: "0%"
 			: null;
 
 	const cardStyle: React.CSSProperties = {

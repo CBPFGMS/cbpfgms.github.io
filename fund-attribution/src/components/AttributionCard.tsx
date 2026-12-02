@@ -145,7 +145,7 @@ function AttributionCards({
 								data-tooltip-id="tooltip"
 								data-tooltip-content={`Click to navigate to ${donorName} attribution page`}
 								data-tooltip-place="bottom"
-								className={`attrib-remove-btn attrib-rb-blue`}
+								className={`attrib-remove-btn attrib-rb-donor`}
 								sx={{
 									display: "flex",
 									justifyContent: "center",
