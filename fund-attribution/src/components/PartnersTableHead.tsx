@@ -17,6 +17,7 @@ type PartnersTableHeadProps = {
 	setSortingOrder: React.Dispatch<React.SetStateAction<SortingOrder>>;
 	attribution: number;
 	fundName: string;
+	showPercentageIcons: boolean;
 };
 
 type Titles = {
@@ -34,6 +35,7 @@ function PartnersTableHead({
 	sortingOrder,
 	attribution,
 	fundName,
+	showPercentageIcons,
 }: PartnersTableHeadProps) {
 	const titles: Titles = {
 		partner: "Organization Name",
@@ -80,7 +82,8 @@ function PartnersTableHead({
 						</Box>
 					);
 					const showIcon =
-						header === "budget" || header === "projects";
+						showPercentageIcons &&
+						(header === "budget" || header === "projects");
 					return (
 						<TableCell
 							key={header}

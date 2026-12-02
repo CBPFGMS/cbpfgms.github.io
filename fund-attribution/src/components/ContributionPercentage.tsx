@@ -1,9 +1,11 @@
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import colors from "../utils/colors";
 import toLocaleFixed from "../utils/localefixed";
+import IconsLegend from "./IconsLegend";
 
 const highlightedColor = colors.fundColor;
 const cardBackgroundColor = `color-mix(in srgb, ${highlightedColor} 4%, white)`;
@@ -11,12 +13,27 @@ const cardBackgroundColor = `color-mix(in srgb, ${highlightedColor} 4%, white)`;
 type ContributionPercentageProps = {
 	percentage: number;
 	fundName: string;
+	allDonors: number[];
+	setDonors: React.Dispatch<React.SetStateAction<number[]>>;
 };
 
 function ContributionPercentage({
 	percentage,
 	fundName,
+	allDonors,
+	setDonors,
 }: ContributionPercentageProps) {
+	function handleSelectAll() {
+		setDonors(allDonors);
+	}
+
+	const percentageValue =
+		percentage > 0.999
+			? ">99.9"
+			: percentage < 0.001
+				? "<0.1"
+				: toLocaleFixed(percentage * 100, 0, 1);
+
 	return (
 		<Card
 			component="section"
@@ -24,7 +41,7 @@ function ContributionPercentage({
 			aria-labelledby="contribution-percentage-title"
 			sx={{
 				mb: 3,
-				mt: 5,
+				mt: 8,
 				position: "relative",
 				borderRadius: 2,
 				borderColor: `color-mix(in srgb, ${highlightedColor} 35%, white)`,
@@ -68,51 +85,60 @@ function ContributionPercentage({
 					gap: 1,
 					pt: 4,
 					marginLeft: "8px",
-					"&:last-child": { pb: 2 },
 				}}
 			>
 				<Box
 					sx={{
 						display: "flex",
 						alignItems: "center",
-						flexWrap: "wrap",
-						gap: 0.7,
 					}}
 				>
 					<Typography
 						variant="body1"
 						color="text.secondary"
 					>
-						The selected donors represent
-					</Typography>
-					<Box
-						component="span"
-						sx={{
-							display: "inline-flex",
-							alignItems: "center",
-							justifyContent: "center",
-							px: 1.5,
-							py: 0.4,
-							borderRadius: 999,
-							backgroundColor: highlightedColor,
-							color: "#fff",
-							fontSize: "1rem",
-							fontWeight: 700,
-							lineHeight: 1,
-							fontVariantNumeric: "tabular-nums",
-						}}
-					>
-						{toLocaleFixed(percentage * 100, 0, 1)}%
-					</Box>
-					<Typography
-						variant="body1"
-						color="text.secondary"
-					>
-						of {fundName} contributions. All allocation figures
-						below are based on the current selection of {fundName}
-						&apos;s donors.
+						<span style={{ fontWeight: 700 }}>Attention:</span> all
+						allocation figures below are based on {fundName}&apos;s{" "}
+						<span style={{ fontWeight: 700 }}>contributions</span>,
+						not the attribution value. The currently selected donors
+						sum up to{" "}
+						<Box
+							component="span"
+							sx={{
+								display: "inline-flex",
+								alignItems: "center",
+								justifyContent: "center",
+								px: 1.5,
+								py: 0.4,
+								borderRadius: 999,
+								backgroundColor: highlightedColor,
+								color: "#fff",
+								fontSize: "1rem",
+								fontWeight: 700,
+								lineHeight: 1,
+								fontVariantNumeric: "tabular-nums",
+							}}
+						>
+							{percentageValue}%
+						</Box>{" "}
+						of {fundName}&apos;s contributions. For showing the
+						actual allocation figures for {fundName}, please{" "}
+						<Button
+							variant="text"
+							onClick={handleSelectAll}
+							sx={{
+								py: 0.25,
+								minWidth: 0,
+								verticalAlign: "baseline",
+								color: highlightedColor,
+							}}
+						>
+							select all donors
+						</Button>
+						.
 					</Typography>
 				</Box>
+				<IconsLegend fundName={fundName} />
 			</CardContent>
 		</Card>
 	);

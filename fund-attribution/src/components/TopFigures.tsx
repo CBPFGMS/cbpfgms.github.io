@@ -19,6 +19,7 @@ type TopFiguresProps = {
 	data: DataTopFigures;
 	attribution: number;
 	fundName: string;
+	showPercentageIcons: boolean;
 };
 
 type CardsDatum = {
@@ -34,7 +35,12 @@ type CardsDatum = {
 	subLabel?: string;
 };
 
-function TopFigures({ data, attribution, fundName }: TopFiguresProps) {
+function TopFigures({
+	data,
+	attribution,
+	fundName,
+	showPercentageIcons,
+}: TopFiguresProps) {
 	const cardsData: CardsDatum[] = [
 		{
 			label: "# of Projects",
@@ -267,9 +273,11 @@ function TopFigures({ data, attribution, fundName }: TopFiguresProps) {
 											{card.label}
 										</Typography>
 									</Box>
-									<Box sx={{ marginTop: "0.25em" }}>
-										{Icon}
-									</Box>
+									{showPercentageIcons && (
+										<Box sx={{ marginTop: "0.25em" }}>
+											{Icon}
+										</Box>
+									)}
 								</Box>
 							</Box>
 						</Grid>

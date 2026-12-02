@@ -16,6 +16,7 @@ type ChartsContainerProps = {
 	lists: List;
 	attribution: number;
 	fundName: string;
+	showPercentageIcons: boolean;
 };
 
 function ChartsContainer({
@@ -25,6 +26,7 @@ function ChartsContainer({
 	lists,
 	attribution,
 	fundName,
+	showPercentageIcons,
 }: ChartsContainerProps) {
 	return (
 		<Grid
@@ -78,6 +80,7 @@ function ChartsContainer({
 							targetedAndReachedTotal={targetedAndReachedTotal}
 							attribution={attribution}
 							fundName={fundName}
+							showPercentageIcons={showPercentageIcons}
 						/>
 					</Grid>
 					<Divider
@@ -101,6 +104,7 @@ function ChartsContainer({
 							chartType={"organizations"}
 							attribution={attribution}
 							fundName={fundName}
+							showPercentageIcons={showPercentageIcons}
 						/>
 					</Grid>
 				</Grid>
@@ -144,6 +148,7 @@ function ChartsContainer({
 								chartType={"sectors"}
 								attribution={attribution}
 								fundName={fundName}
+								showPercentageIcons={showPercentageIcons}
 							/>
 						</Box>
 					</Grid>

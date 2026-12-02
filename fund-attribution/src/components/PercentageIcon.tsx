@@ -35,7 +35,7 @@ function PercentageIcon({
 		<Box
 			{...(showTooltip && {
 				"data-tooltip-id": "tooltip",
-				"data-tooltip-content": `${valuesText} ${attribution}% (which is ${fundName}'s attribution percentage) of the total value${plural ? "s" : ""}.`,
+				"data-tooltip-content": `${valuesText} ${attribution}% (which is the percentage of contributions to ${fundName}) of the actual value${plural ? "s" : ""}.`,
 				"data-tooltip-place": "top",
 			})}
 			sx={{

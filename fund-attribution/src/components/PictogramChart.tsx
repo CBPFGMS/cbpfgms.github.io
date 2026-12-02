@@ -20,6 +20,7 @@ type PictogramChartProps = {
 	targetedAndReachedTotal: TargetedAndReachedTotal;
 	attribution: number;
 	fundName: string;
+	showPercentageIcons: boolean;
 };
 
 const { beneficiaryCategories } = constants;
@@ -28,6 +29,7 @@ function PictogramChart({
 	targetedAndReachedTotal,
 	attribution,
 	fundName,
+	showPercentageIcons,
 }: PictogramChartProps) {
 	//using data from new APIs
 
@@ -60,13 +62,15 @@ function PictogramChart({
 					gap: 2,
 				}}
 			>
-				<PercentageIcon
-					size={34}
-					showTooltip={true}
-					fundName={fundName}
-					attribution={Math.round(attribution * 1000) / 10}
-					plural={true}
-				/>
+				{showPercentageIcons && (
+					<PercentageIcon
+						size={34}
+						showTooltip={true}
+						fundName={fundName}
+						attribution={Math.round(attribution * 1000) / 10}
+						plural={true}
+					/>
+				)}
 				<Pictogram
 					svgProps={{
 						style: {

@@ -10,7 +10,6 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import ToggleButton from "@mui/material/ToggleButton";
 import { constants } from "../utils/constants";
 import NorthIcon from "@mui/icons-material/North";
-import IconsLegend from "./IconsLegend";
 import getFlagSrc from "../utils/flagsrc";
 import colors from "../utils/colors";
 import AttributionCardExplanation from "./AttributionCardExplanation";
@@ -111,6 +110,7 @@ function AttributionCardsContainer({
 				alignItems: "center",
 				marginTop: "3em",
 				flexDirection: "column",
+				marginBottom: "3em",
 			}}
 		>
 			<Snack
@@ -277,7 +277,6 @@ function AttributionCardsContainer({
 					);
 				})}
 			</Grid>
-			<IconsLegend fundName={lists.fundNames[fund]} />
 		</Box>
 	);
 }

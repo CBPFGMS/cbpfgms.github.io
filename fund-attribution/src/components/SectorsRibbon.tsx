@@ -15,6 +15,7 @@ type SectorsRibbonProps = {
 	lists: List;
 	attribution: number;
 	fundName: string;
+	showPercentageIcons: boolean;
 };
 
 function SectorsRibbon({
@@ -24,6 +25,7 @@ function SectorsRibbon({
 	lists,
 	attribution,
 	fundName,
+	showPercentageIcons,
 }: SectorsRibbonProps) {
 	function handleClick(d: number) {
 		if (sector.includes(d)) {
@@ -121,14 +123,16 @@ function SectorsRibbon({
 									gap: "6px",
 								}}
 							>
-								<PercentageIcon
-									size={18}
-									showTooltip={true}
-									fundName={fundName}
-									attribution={
-										Math.round(attribution * 1000) / 10
-									}
-								/>
+								{showPercentageIcons && (
+									<PercentageIcon
+										size={18}
+										showTooltip={true}
+										fundName={fundName}
+										attribution={
+											Math.round(attribution * 1000) / 10
+										}
+									/>
+								)}
 								<Typography
 									sx={{
 										fontSize: "0.8rem",

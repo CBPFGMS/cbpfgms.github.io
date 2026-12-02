@@ -143,6 +143,7 @@ function MainContainer({ fund }: MainContainerProps) {
 
 	const hasNoAttributions = attributions.global.percentage === 0;
 	const hasNoData = targetedAndReachedTotal.targeted.total === 0;
+	const showPercentageIcons = allDonors.length !== donors.length;
 
 	const lollipopData = useMemo(
 		() =>
@@ -225,25 +226,31 @@ function MainContainer({ fund }: MainContainerProps) {
 			) : (
 				!hasNoAttributions && (
 					<>
-						<ContributionPercentage
-							fundName={lists.fundNames[fund]}
-							percentage={attributions.global.fundPercentage}
-						/>
+						{showPercentageIcons && (
+							<ContributionPercentage
+								fundName={lists.fundNames[fund]}
+								percentage={attributions.global.fundPercentage}
+								allDonors={allDonors}
+								setDonors={setDonors}
+							/>
+						)}
 						<SectionDivider title="At a glance" />
 						<TopFigures
 							data={dataTopFigures}
-							attribution={attributions.global.percentage}
+							attribution={attributions.global.fundPercentage}
 							fundName={lists.fundNames[fund]}
+							showPercentageIcons={showPercentageIcons}
 						/>
 						<KeyFigures
 							data={dataKeyFigures}
-							attribution={attributions.global.percentage}
+							attribution={attributions.global.fundPercentage}
 							fundName={lists.fundNames[fund]}
+							showPercentageIcons={showPercentageIcons}
 						/>
 						<SectionDivider title="Net funding" />
 						<LollipopContainer
 							fundName={lists.fundNames[fund]}
-							attribution={attributions.global.percentage}
+							attribution={attributions.global.fundPercentage}
 							lollipopData={lollipopData}
 						/>
 						<SectionDivider title="Allocated values" />
@@ -252,8 +259,9 @@ function MainContainer({ fund }: MainContainerProps) {
 							dataSector={dataSector}
 							dataOrganization={dataOrganization}
 							lists={lists}
-							attribution={attributions.global.percentage}
+							attribution={attributions.global.fundPercentage}
 							fundName={lists.fundNames[fund]}
+							showPercentageIcons={showPercentageIcons}
 						/>
 						<SectionDivider title="Partners" />
 						<Partners
@@ -263,9 +271,10 @@ function MainContainer({ fund }: MainContainerProps) {
 							inDataSectors={
 								inAllocationsDataLists.sectorsPerYear
 							}
-							attribution={attributions.global.percentage}
+							attribution={attributions.global.fundPercentage}
 							fundName={lists.fundNames[fund]}
 							hasUS={hasUS}
+							showPercentageIcons={showPercentageIcons}
 						/>
 						{/* <SectionDivider title="Locations" /> */}
 					</>

@@ -26,6 +26,7 @@ type BarChartProps = {
 	chartType: Charts;
 	attribution: number;
 	fundName: string;
+	showPercentageIcons: boolean;
 };
 
 type Data = {
@@ -43,6 +44,7 @@ function BarChart({
 	chartType,
 	attribution,
 	fundName,
+	showPercentageIcons,
 }: BarChartProps) {
 	const [openSnack, setOpenSnack] = useState<boolean>(false);
 
@@ -126,13 +128,15 @@ function BarChart({
 						flexDirection: "row",
 					}}
 				>
-					<PercentageIcon
-						size={34}
-						showTooltip={true}
-						fundName={fundName}
-						attribution={Math.round(attribution * 1000) / 10}
-						plural={true}
-					/>
+					{showPercentageIcons && (
+						<PercentageIcon
+							size={34}
+							showTooltip={true}
+							fundName={fundName}
+							attribution={Math.round(attribution * 1000) / 10}
+							plural={true}
+						/>
+					)}
 					<Typography
 						style={{
 							fontSize: "1rem",

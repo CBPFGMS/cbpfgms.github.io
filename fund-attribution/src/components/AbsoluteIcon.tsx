@@ -27,7 +27,7 @@ function AbsoluteIcon({
 		<Box
 			{...(showTooltip && {
 				"data-tooltip-id": "tooltip",
-				"data-tooltip-content": `This is an absolute value, independent of ${fundName}'s attribution percentage.`,
+				"data-tooltip-content": `This is an absolute value, independent of the percentage of contributions to ${fundName}.`,
 				"data-tooltip-place": "top",
 			})}
 			sx={{

@@ -26,7 +26,7 @@ function IconsLegend({ fundName }: { fundName: string }) {
 				display: "flex",
 				flexDirection: "column",
 				alignItems: "flex-start",
-				marginTop: "2.5em",
+				marginTop: "1em",
 				gap: "0.25em",
 			}}
 		>
@@ -34,7 +34,7 @@ function IconsLegend({ fundName }: { fundName: string }) {
 				component="span"
 				sx={textStyle}
 			>
-				In this attribution dashboard, numbers can indicate either:
+				In the following sections, numbers can indicate either:
 			</Typography>
 			<Box sx={boxStyle}>
 				<AbsoluteIcon />
@@ -42,8 +42,8 @@ function IconsLegend({ fundName }: { fundName: string }) {
 					component="span"
 					sx={{ ...textStyle, marginLeft: "0.5em" }}
 				>
-					Absolute values, independent of {fundName}'s attribution
-					percentage.
+					Absolute values, independent of the percentage of
+					contributions from the selected donors.
 				</Typography>
 			</Box>
 			<Box sx={boxStyle}>
@@ -52,8 +52,8 @@ function IconsLegend({ fundName }: { fundName: string }) {
 					component="span"
 					sx={{ ...textStyle, marginLeft: "0.5em" }}
 				>
-					Values calculated based on {fundName}'s attribution
-					percentage.
+					Values calculated based on the percentage of contributions
+					from {fundName}&apos;s selected donors.
 				</Typography>
 			</Box>
 		</Box>

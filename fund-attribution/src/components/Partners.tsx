@@ -28,6 +28,7 @@ type PartnersProps = {
 	attribution: number;
 	fundName: string;
 	hasUS: boolean;
+	showPercentageIcons: boolean;
 };
 
 export type SortingCriterion = (typeof constants.partnersHeader)[number];
@@ -44,6 +45,7 @@ function Partners({
 	attribution,
 	fundName,
 	hasUS,
+	showPercentageIcons,
 }: PartnersProps) {
 	const [sortingCriterion, setSortingCriterion] =
 			useState<SortingCriterion>("budget"),
@@ -139,6 +141,7 @@ function Partners({
 				setSector={setSector}
 				attribution={attribution}
 				fundName={fundName}
+				showPercentageIcons={showPercentageIcons}
 			/>
 			<Box style={{ display: "flex", marginBottom: 1 }}>
 				<Typography
@@ -173,6 +176,7 @@ function Partners({
 							sortingOrder={sortingOrder}
 							attribution={attribution}
 							fundName={fundName}
+							showPercentageIcons={showPercentageIcons}
 						/>
 						<PartnersTableBody
 							data={sortedData}

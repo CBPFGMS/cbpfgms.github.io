@@ -20,6 +20,7 @@ type KeyFiguresProps = {
 	data: DataKeyFigures;
 	attribution: number;
 	fundName: string;
+	showPercentageIcons: boolean;
 };
 
 type CardsDatum = {
@@ -37,7 +38,12 @@ type CardsDatum = {
 	icon: typeof SvgIcon;
 };
 
-function KeyFigures({ data, attribution, fundName }: KeyFiguresProps) {
+function KeyFigures({
+	data,
+	attribution,
+	fundName,
+	showPercentageIcons,
+}: KeyFiguresProps) {
 	const cardsData: CardsDatum[] = [
 		{
 			label: "Localization",
@@ -199,14 +205,16 @@ function KeyFigures({ data, attribution, fundName }: KeyFiguresProps) {
 									/>
 									{suffix}
 								</Typography>
-								<PercentageIcon
-									size={34}
-									showTooltip={true}
-									fundName={fundName}
-									attribution={
-										Math.round(attribution * 1000) / 10
-									}
-								/>
+								{showPercentageIcons && (
+									<PercentageIcon
+										size={34}
+										showTooltip={true}
+										fundName={fundName}
+										attribution={
+											Math.round(attribution * 1000) / 10
+										}
+									/>
+								)}
 								<Typography
 									sx={{
 										fontSize: "0.8rem",
