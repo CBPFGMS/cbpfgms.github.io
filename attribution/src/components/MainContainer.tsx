@@ -152,7 +152,7 @@ function MainContainer({ donor }: MainContainerProps) {
 	const hasNoAttributions = attributions.global.percentage === 0;
 	const hasNoData = targetedAndReachedTotal.targeted.total === 0;
 
-	const { flagSrc, faviconFlag } = getFlagSrc({
+	const flagSrc = getFlagSrc({
 		donor,
 		lists,
 	});
@@ -209,7 +209,6 @@ function MainContainer({ donor }: MainContainerProps) {
 				donor={donor}
 				lists={lists}
 				flagSrc={flagSrc}
-				faviconFlag={faviconFlag}
 			/>
 			{hasNoAttributions ? (
 				<NoAttribution
