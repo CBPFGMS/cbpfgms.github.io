@@ -234,6 +234,7 @@ function AttributionCardsContainer({
 					>
 						<Button
 							variant="outlined"
+							color="inherit"
 							onClick={handleSelectAll}
 							disabled={donors.length === allDonors.length}
 						>

@@ -367,6 +367,9 @@ h1 {
 .attrib-cv-donor {
 	color: color-mix(in srgb, var(--donor-color) 35%, black);
 }
+.attrib-cl-donor {
+	color: color-mix(in srgb, var(--donor-color) 70%, black);
+}
 .attrib-pf-donor {
 	background: var(--donor-color);
 }

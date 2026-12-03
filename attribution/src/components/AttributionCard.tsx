@@ -8,6 +8,7 @@ import toLocaleFixed from "../utils/localefixed";
 import { constants } from "../utils/constants";
 import truncatePercentage from "../utils/truncatepercentage";
 import LaunchIcon from "@mui/icons-material/Launch";
+import colors from "../utils/colors";
 
 type AttributionCardsProps = {
 	donorValue: number;
@@ -62,9 +63,11 @@ function AttributionCards({
 					display: "flex",
 					height: "100%",
 					borderRadius: "8px",
-					background: fundSelected ? "#f7fbff" : "#fcfcfc",
+					background: fundSelected
+						? `color-mix(in srgb, ${colors.donorColor} 2%, white)`
+						: "#fdfdfd",
 					border: fundSelected
-						? "1px solid #b5d4f4"
+						? `1px solid color-mix(in srgb, ${colors.donorColor} 50%, white)`
 						: "1px solid #e1e1e1",
 					boxShadow: fundSelected
 						? "0 0 6px rgba(0, 0, 0, 0.2)"
@@ -100,7 +103,7 @@ function AttributionCards({
 							}}
 						>
 							<Box
-								className={`attrib-remove-btn attrib-rb-blue`}
+								className={`attrib-remove-btn attrib-rb-donor`}
 								onClick={() => handleClick(fund)}
 								sx={{
 									display: "flex",
@@ -118,7 +121,7 @@ function AttributionCards({
 								{fundSelected ? "Remove" : "Add"}
 							</Box>
 							<Box
-								className={`attrib-remove-btn attrib-rb-blue`}
+								className={`attrib-remove-btn attrib-rb-donor`}
 								onClick={() => handleClickKeepOnly(fund)}
 								sx={{
 									display: "flex",
@@ -174,8 +177,8 @@ function AttributionCards({
 								sx={{
 									fontSize: "18px",
 									lineHeight: "1.2em",
+									color: "#444",
 								}}
-								className="attrib-cl-blue"
 							>
 								{fundName}
 							</Typography>
@@ -199,7 +202,7 @@ function AttributionCards({
 								data-tooltip-id="tooltip"
 								data-tooltip-content={`${donorName} attribution for ${fundName}: ${lessThanMinimum || truncatedPercentage}%`}
 								data-tooltip-place="top"
-								className={`attrib-cv-blue`}
+								className={`attrib-cv-donor`}
 							>
 								<NumberAnimator
 									number={truncatedPercentageForDisplay}
@@ -216,7 +219,7 @@ function AttributionCards({
 								data-tooltip-id="tooltip"
 								data-tooltip-content={`Total donated to ${fundName}: $${toLocaleFixed(donorValue, 0, 2)}`}
 								data-tooltip-place="top"
-								className={`attrib-cv-blue`}
+								className={`attrib-cv-donor`}
 							>
 								{"($"}
 								{donorValue < 1e3 ? (
@@ -251,9 +254,11 @@ function AttributionCards({
 							data-tooltip-content={`Total received from all donors, including ${donorName}: $${toLocaleFixed(totalValue, 0, 2)}`}
 							data-tooltip-place="top"
 						>
-							<Box className={`attrib-prog-track attrib-pt-blue`}>
+							<Box
+								className={`attrib-prog-track attrib-pt-donor`}
+							>
 								<Box
-									className={`attrib-prog-fill attrib-pf-blue`}
+									className={`attrib-prog-fill attrib-pf-donor`}
 									style={{
 										width: percentage * 100 + "%",
 										transitionProperty: "width",
@@ -261,7 +266,7 @@ function AttributionCards({
 									}}
 								></Box>
 							</Box>
-							<Box className={`attrib-pct attrib-pct-blue`}>
+							<Box className={`attrib-pct attrib-pct-donor`}>
 								<Typography
 									sx={{ fontWeight: 500, fontSize: "14px" }}
 								>

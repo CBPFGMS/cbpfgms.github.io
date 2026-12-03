@@ -85,7 +85,7 @@ function processContributionsData({
 				year: thisYear,
 				contribution: row.attributedAmount,
 				totalContribution: row.donorTotal,
-				percentage: row.attributedPercent,
+				percentage: row.shareOfDonorPercent,
 				fundPercentage: row.shareOfFundPercent,
 				hasUS: !contribution.meta.excludesUsa,
 			});

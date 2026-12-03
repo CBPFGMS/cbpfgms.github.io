@@ -347,6 +347,9 @@ h1 {
 .attrib-cv-fund {
 	color: color-mix(in srgb, var(--fund-color) 35%, black);
 }
+.attrib-cl-fund {
+	color: color-mix(in srgb, var(--fund-color) 70%, black);
+}
 .attrib-pf-fund {
 	background: var(--fund-color);
 }

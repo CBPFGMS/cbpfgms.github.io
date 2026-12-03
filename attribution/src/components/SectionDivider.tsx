@@ -19,7 +19,7 @@ function SectionDivider({ title }: { title: string }) {
 					fontSize: "20px",
 					fontWeight: "500",
 					whiteSpace: "nowrap",
-					color: `color-mix(in srgb, ${colors.donorColor} 50%, black)`,
+					color: "#444",
 				}}
 			>
 				{title}
