@@ -25,7 +25,6 @@ import type {
 	TemplatesMasterJson,
 	AllocationsLollipopObject,
 } from "./schemas";
-import { constants } from "./constants";
 
 type ReceiveDataArgs = [
 	ProjectSummaryObject[],
@@ -48,42 +47,31 @@ type ReceiveDataArgs = [
 	TemplatesMasterJson,
 ];
 
-const { fundType } = constants;
+const baseUrl =
+	"https://raw.githubusercontent.com/CBPFGMS/cbpfgms-data/master/utils/NSFT/data/";
 
-//true: production API, false: staging API
-const isProdApi = true;
-
-const prodApiUrl = "https://pfbi-eastus2-api-site.azurewebsites.net/",
-	stagingApiUrl = "https://pfbi-eastus2-api-site-api-dev.azurewebsites.net/",
-	bdtApiBaseUrl = isProdApi ? prodApiUrl : stagingApiUrl;
-
-const beneficiaryTypesMasterUrl =
-		"https://cbpfgms.github.io/pfbi-data/cbpf/results/MstBeneficiaryType.csv",
-	pooledFundsMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstPooledFund?$format=csv",
-	allocationSourcesMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstAllocationSource?$format=csv",
-	organizationTypesMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstOrgType?$format=csv",
-	sectorsMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstClusters?$format=csv",
-	globalIndicatorsMasterUrl =
-		"https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=GLB_INDIC_MST&GlobalIndicatorType=&$format=csv",
-	pooledFundWithRegionMasterUrl =
-		"https://cbpfgms.github.io/pfbi-data/mst/MstCountry.json",
-	totalBeneficiariesUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?group_name=US_Tranche_2026&$format=csv`,
-	totalBeneficiariesTranche1Url = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?group_name=US_Tranche1_2026&$format=csv`,
-	totalBeneficiariesTranche2Url = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?group_name=US_Tranche2_2026&$format=csv`,
-	organizationIdsMapUrl =
-		"https://raw.githubusercontent.com/CBPFGMS/cbpfgms-data/refs/heads/main/FT/organizationIdsMap.json",
-	templatesMasterUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/templates/?includeProjectCode=1`;
+const beneficiaryTypesMasterUrl = baseUrl + "MstBeneficiaryTypes.csv",
+	pooledFundsMasterUrl = baseUrl + "MstPooledFund.csv",
+	allocationSourcesMasterUrl = baseUrl + "MstAllocationSource.csv",
+	organizationTypesMasterUrl = baseUrl + "MstOrgType.csv",
+	sectorsMasterUrl = baseUrl + "MstClusters.csv",
+	globalIndicatorsMasterUrl = baseUrl + "MstGlobalIndicators.csv",
+	pooledFundWithRegionMasterUrl = baseUrl + "MstRegions.json",
+	totalBeneficiariesUrl = baseUrl + "TotalBeneficiaries.csv",
+	totalBeneficiariesTranche1Url = baseUrl + "TotalBeneficiariesTranche1.csv",
+	totalBeneficiariesTranche2Url = baseUrl + "TotalBeneficiariesTranche2.csv",
+	organizationIdsMapUrl = baseUrl + "OrganizationIdMap.json",
+	templatesMasterUrl = baseUrl + "TemplateMst.json",
+	projectSummaryUrl = baseUrl + "ProjectSummary.csv",
+	sectorsDataUrl = baseUrl + "SectorsData.csv",
+	globalIndicatorsUrl = baseUrl + "GlobalIndicators.csv",
+	allocationTypesMasterUrl = baseUrl + "MstAllocationsTypes.csv",
+	organizationMasterUrl = baseUrl + "MstOrganizations.csv",
+	allocationsLollipopUrl = baseUrl + "AllocationsLollipop.csv";
 
 //fake data path on staging site: ./assets/stg-data/
 
-function useData(
-	defaultFundType: number | null,
-	startYear: number | null,
-): {
+function useData(): {
 	data: Data;
 	dataIndicators: GlobalIndicatorsObject[];
 	lists: List;
@@ -97,17 +85,6 @@ function useData(
 	progress: number;
 	totalFiles: number;
 } {
-	const selectedFundType = defaultFundType ? defaultFundType : fundType,
-		currentYear = new Date().getFullYear(),
-		yearRange = startYear ? `${startYear}_${currentYear}` : "";
-
-	const projectSummaryUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_PROJ_SUMMARY&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=${yearRange}&FundTypeId=${selectedFundType}&$format=csv`,
-		sectorsDataUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_RPT_CLST_BENEF&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=${yearRange}&FundTypeId=${selectedFundType}&$format=csv`,
-		globalIndicatorsUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_GLB_INDIC&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=&IndicatorTypeId=&FundTypeId=${selectedFundType}&$format=csv`,
-		allocationTypesMasterUrl = `https://cbpfapi.unocha.org/vo2/odata/AllocationTypes?PoolfundCodeAbbrv=&AllocationYear=${yearRange}&$format=csv`,
-		organizationMasterUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_ORG_SUMMARY&PoolfundCodeAbbrv=&FundTypeId=${selectedFundType}&$format=csv`,
-		allocationsLollipopUrl = `https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=ALLOCATION_TOTAL_V3&PoolfundCodeAbbrv=&AllocationYearFrom=${startYear}&ShowAllPooledFunds=0&AllocationYearTo=${currentYear}&FundingType=3&$format=csv`;
-
 	const [data, setData] = useState<Data>([] as Data),
 		[dataIndicators, setDataIndicators] = useState<
 			GlobalIndicatorsObject[]

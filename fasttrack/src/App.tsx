@@ -3,12 +3,8 @@ import Loading from "./components/Loading";
 import Error from "./components/Error";
 import DataContext from "./context/DataContext";
 import MainContainer from "./components/MainContainer";
-type AppProps = {
-	defaultFundType: number | null;
-	startYear: number | null;
-};
 
-function App({ defaultFundType, startYear }: AppProps) {
+function App() {
 	const {
 		data,
 		dataIndicators,
@@ -22,7 +18,7 @@ function App({ defaultFundType, startYear }: AppProps) {
 		error,
 		progress,
 		totalFiles,
-	} = useData(defaultFundType, startYear);
+	} = useData();
 
 	return loading ? (
 		<Loading

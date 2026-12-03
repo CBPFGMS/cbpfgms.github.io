@@ -7,33 +7,13 @@ import App from "./App.tsx";
 import { constants } from "./utils/constants.ts";
 import UnsupportedScreen from "./components/UnsupportedScreen";
 
-const rootElement = document.getElementById(constants.rootElementId),
-	defaultFundTypeString = rootElement?.dataset.fundtype,
-	startYearString = rootElement?.dataset.startyear;
+const rootElement = document.getElementById(constants.rootElementId);
 
 const isWideEnough =
 	typeof window !== "undefined"
 		? window.matchMedia(`(min-width: ${constants.minWidth}px)`).matches
 		: true;
 
-const defaultFundType =
-		!defaultFundTypeString || !parseInt(defaultFundTypeString)
-			? null
-			: parseInt(defaultFundTypeString),
-	startYear =
-		!startYearString || !parseInt(startYearString)
-			? null
-			: parseInt(startYearString);
-
 createRoot(rootElement!).render(
-	<StrictMode>
-		{isWideEnough ? (
-			<App
-				defaultFundType={defaultFundType}
-				startYear={startYear}
-			/>
-		) : (
-			<UnsupportedScreen />
-		)}
-	</StrictMode>,
+	<StrictMode>{isWideEnough ? <App /> : <UnsupportedScreen />}</StrictMode>,
 );
