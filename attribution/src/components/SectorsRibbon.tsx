@@ -60,7 +60,7 @@ function SectorsRibbon({
 							flexDirection: "column",
 							justifyContent: "space-between",
 							cursor: "pointer",
-							border: "1px solid #146eb4",
+							border: "1px solid var(--donor-color)",
 							filter: sector.includes(datum.sector)
 								? "none"
 								: "grayscale(1) opacity(0.4)",
@@ -99,7 +99,7 @@ function SectorsRibbon({
 							</Box>
 							<Typography
 								style={{
-									color: "var(--ocha-blue)",
+									color: "#444",
 									fontWeight: 600,
 									fontSize: "0.9rem",
 									fontFamily: "Montserrat",
@@ -132,7 +132,7 @@ function SectorsRibbon({
 								<Typography
 									sx={{
 										fontSize: "0.8rem",
-										color: "#666",
+										color: `color-mix(in srgb, var(--donor-color) 85%, black)`,
 										fontWeight: 900,
 										fontFamily: "Montserrat",
 									}}
@@ -159,7 +159,7 @@ function SectorsRibbon({
 										)}%`,
 										height: "100%",
 										borderRadius: "inherit",
-										background: "#146eb4",
+										background: "var(--donor-color)",
 									}}
 								/>
 							</Box>
