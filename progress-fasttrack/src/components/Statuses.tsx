@@ -196,12 +196,10 @@ function Statuses({
 					<Grid
 						container
 						mb={2}
+						spacing={1.5}
 						style={{
 							display: "inline-flex",
-							width:
-								submissionAndUnderApproval.length >= 3
-									? "100%"
-									: `${(submissionAndUnderApproval.length / 3) * 100}%`,
+							width: "100%",
 						}}
 						// alignItems={"stretch"}
 					>
@@ -244,12 +242,10 @@ function Statuses({
 					</Box>
 					<Grid
 						container
+						spacing={1.5}
 						style={{
 							display: "inline-flex",
-							width:
-								implementationAndReporting.length >= 3
-									? "100%"
-									: `${(implementationAndReporting.length / 3) * 100}%`,
+							width: "100%",
 						}}
 						// alignItems={"stretch"}
 					>
@@ -284,191 +280,6 @@ function Statuses({
 	);
 }
 
-// function Status({
-// 	handleClick,
-// 	status,
-// 	statusValue,
-// 	total,
-// 	implementationStatus,
-// }: StatusProps) {
-// 	const scale = scaleLinear<number, number>()
-// 		.domain([0, total])
-// 		.range([0, 100]);
-
-// 	const statusSelected = implementationStatus.includes(status);
-
-// 	return (
-// 		<Grid size={4}>
-// 			<Card
-// 				key={status}
-// 				variant="outlined"
-// 				sx={{
-// 					flexGrow: 1,
-// 					flex: "1 0 auto",
-// 					borderColor: statusSelected ? colors.contrastColor : null,
-// 				}}
-// 			>
-// 				<CardContent sx={{ padding: "8px 18px 8px 18px" }}>
-// 					<Grid
-// 						container
-// 						alignItems={"center"}
-// 					>
-// 						<Grid
-// 							size={8}
-// 							container
-// 						>
-// 							<Typography
-// 								variant="h6"
-// 								fontSize={"1em"}
-// 								gutterBottom
-// 							>
-// 								{status}
-// 							</Typography>
-// 							<InfoIcon
-// 								data-tooltip-id="tooltip"
-// 								data-tooltip-content={
-// 									statusesDescription[status]
-// 								}
-// 								data-tooltip-place="top"
-// 								style={{
-// 									color: "#666",
-// 									fontSize: "16px",
-// 									marginLeft: "0.1em",
-// 									alignSelf: "flex-start",
-// 									marginTop: "-0.1em",
-// 								}}
-// 							/>
-// 						</Grid>
-// 						<Grid
-// 							container
-// 							size={4}
-// 							alignSelf={"flex-start"}
-// 							justifyContent={"flex-end"}
-// 						>
-// 							<CardActions>
-// 								<Button
-// 									size="small"
-// 									style={{
-// 										backgroundColor: "whitesmoke",
-// 									}}
-// 									variant="text"
-// 									onClick={() => handleClick(status)}
-// 								>
-// 									{statusSelected ? "Remove" : "Add"}
-// 								</Button>
-// 							</CardActions>
-// 						</Grid>
-// 					</Grid>
-// 					<Typography
-// 						data-tooltip-id="tooltip"
-// 						data-tooltip-content={`${status}: $${statusValue.toLocaleString()}`}
-// 						data-tooltip-place="top"
-// 						color={colors.unColor}
-// 						style={{
-// 							fontSize: "2.5em",
-// 							fontWeight: 500,
-// 							display: "inline-block",
-// 							opacity: statusSelected ? 1 : 0.75,
-// 							filter: statusSelected ? "none" : "grayscale(100%)",
-// 						}}
-// 					>
-// 						{"$"}
-// 						{statusValue < 1e3 ? (
-// 							<NumberAnimator
-// 								number={Math.floor(statusValue)}
-// 								type="integer"
-// 							/>
-// 						) : (
-// 							<span>
-// 								<NumberAnimator
-// 									number={parseFloat(
-// 										formatSIFloat(statusValue),
-// 									)}
-// 									type="decimal"
-// 								/>
-// 								{formatSIFloat(statusValue).slice(-1)}
-// 							</span>
-// 						)}
-// 					</Typography>
-// 					<Box
-// 						mt={2}
-// 						mb={0}
-// 						style={{
-// 							display: "flex",
-// 							alignItems: "center",
-// 							width: "100%",
-// 							opacity: statusSelected ? 1 : 0.75,
-// 							filter: statusSelected ? "none" : "grayscale(100%)",
-// 						}}
-// 						data-tooltip-id="tooltip"
-// 						data-tooltip-content={`The total amount of allocations for ${status} projects is $${toLocaleFixed(
-// 							statusValue,
-// 							0,
-// 							2,
-// 						)}, which represents ${(
-// 							(statusValue / total) *
-// 							100
-// 						).toFixed(
-// 							1,
-// 						)}% of the total allocations for all statuses (${toLocaleFixed(
-// 							total,
-// 							0,
-// 							2,
-// 						)}).`}
-// 						data-tooltip-place="top"
-// 					>
-// 						<Box
-// 							style={{
-// 								width: scale(statusValue) + "%",
-// 								minWidth: "1px",
-// 								height: "18px",
-// 								transitionProperty: "width",
-// 								transitionDuration: "0.75s",
-// 								display: "flex",
-// 								alignItems: "center",
-// 								backgroundColor: colors.contrastColorDarker,
-// 							}}
-// 						>
-// 							<Typography
-// 								fontSize={12}
-// 								fontWeight={700}
-// 								style={{
-// 									position: "relative",
-// 									left:
-// 										scale(statusValue) <
-// 										limitScaleValueInPixels
-// 											? "3px"
-// 											: "-3px",
-// 									marginLeft:
-// 										scale(statusValue) <
-// 										limitScaleValueInPixels
-// 											? "100%"
-// 											: "auto",
-// 									color:
-// 										scale(statusValue) <
-// 										limitScaleValueInPixels
-// 											? "#444"
-// 											: "#fff",
-// 								}}
-// 							>
-// 								<NumberAnimator
-// 									number={parseFloat(
-// 										((statusValue / total) * 100).toFixed(
-// 											2,
-// 										),
-// 									)}
-// 									type="decimal"
-// 								/>
-// 								{"%"}
-// 							</Typography>
-// 						</Box>
-// 					</Box>
-// 				</CardContent>
-// 			</Card>
-// 		</Grid>
-// 	);
-// }
-
 function Status({
 	handleClick,
 	status,
@@ -490,7 +301,6 @@ function Status({
 			<Card
 				variant="outlined"
 				sx={{
-					marginRight: 1.5,
 					flex: "1 1 auto",
 					borderRadius: "8px",
 					background: statusSelected

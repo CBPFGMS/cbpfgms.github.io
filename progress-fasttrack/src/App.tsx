@@ -6,11 +6,9 @@ import MainContainer from "./components/MainContainer";
 
 type AppProps = {
 	defaultYear: number;
-	defaultFundType: number | null;
-	startYear: number | null;
 };
 
-function App({ defaultYear, defaultFundType, startYear }: AppProps) {
+function App({ defaultYear }: AppProps) {
 	const {
 		data,
 		lists,
@@ -31,10 +29,13 @@ function App({ defaultYear, defaultFundType, startYear }: AppProps) {
 		error,
 		progress,
 		totalFiles,
-	} = useData(defaultFundType, startYear);
+	} = useData();
 
 	return loading ? (
-		<Loading progress={progress} totalFiles={totalFiles} />
+		<Loading
+			progress={progress}
+			totalFiles={totalFiles}
+		/>
 	) : error ? (
 		<Error error={error} />
 	) : (

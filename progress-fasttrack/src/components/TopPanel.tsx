@@ -83,6 +83,10 @@ function TopPanel({
 				boxShadow: inViewTitle
 					? "none"
 					: "0px 10px 10px -10px rgba(0,0,0,0.2)",
+				borderRight: inViewTitle ? "none" : "5px solid white",
+				marginRight: inViewTitle ? "0px" : "-5px",
+				borderLeft: inViewTitle ? "none" : "5px solid white",
+				marginLeft: inViewTitle ? "0px" : "-5px",
 			}}
 		>
 			<Grid

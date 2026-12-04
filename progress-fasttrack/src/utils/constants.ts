@@ -9,7 +9,7 @@ const constants = {
 		"PRJ_TR_NON_RECOMM",
 		"PRJ_CANCELLED",
 	],
-	buildVersion: "v2.0",
+	buildVersion: "v2.1",
 	implementationStatuses: [
 		"Submission of Proposal",
 		"Under Review",

@@ -56,56 +56,43 @@ type ReceiveDataArgs = [
 	TemplatesMasterJson,
 ];
 
-//true: production API, false: staging API
-const isProdApi = true;
+const baseUrl =
+	"https://raw.githubusercontent.com/CBPFGMS/cbpfgms-data/master/utils/FT_progress/data/";
 
-const prodApiUrl = "https://pfbi-eastus2-api-site.azurewebsites.net/",
-	stagingApiUrl = "https://pfbi-eastus2-api-site-api-dev.azurewebsites.net/",
-	bdtApiBaseUrl = isProdApi ? prodApiUrl : stagingApiUrl;
-
-const beneficiaryTypesMasterUrl =
-		"https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=BENEF_TYPE_MST",
-	pooledFundsMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstPooledFund?$format=csv",
-	allocationSourcesMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstAllocationSource?$format=csv",
-	organizationTypesMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstOrgType?$format=csv",
-	sectorsMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstClusters?$format=csv",
-	cvaMasterUrl =
-		"https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=MstCVAType",
-	totalBeneficiariesUrl =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?group_name=US_Tranche_2026&$format=csv`,
-	totalBeneficiariesTranche1Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?group_name=US_Tranche1_2026&$format=csv`,
-	totalBeneficiariesTranche2Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?group_name=US_Tranche2_2026&$format=csv`,
+const beneficiaryTypesMasterUrl = baseUrl + "MstBeneficiaryTypes.json",
+	pooledFundsMasterUrl = baseUrl + "MstPooledFund.csv",
+	allocationSourcesMasterUrl = baseUrl + "MstAllocationSource.csv",
+	organizationTypesMasterUrl = baseUrl + "MstOrgType.csv",
+	sectorsMasterUrl = baseUrl + "MstClusters.csv",
+	cvaMasterUrl = baseUrl + "MstCVA.json",
+	totalBeneficiariesUrl = baseUrl + "TotalBeneficiaries.csv",
+	totalBeneficiariesTranche1Url = baseUrl + "TotalBeneficiariesTranche1.csv",
+	totalBeneficiariesTranche2Url = baseUrl + "TotalBeneficiariesTranche2.csv",
 	totalBeneficiariesByPartnerUrl =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByPartnerType/?group_name=US_Tranche_2026&$format=csv`,
+		baseUrl + "TotalBeneficiariesByPartner.csv",
 	totalBeneficiariesByPartnerTranche1Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByPartnerType/?group_name=US_Tranche1_2026&$format=csv`,
+		baseUrl + "TotalBeneficiariesByPartnerTranche1.csv",
 	totalBeneficiariesByPartnerTranche2Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByPartnerType/?group_name=US_Tranche2_2026&$format=csv`,
-	totalBeneficiariesBySectorUrl =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByCluster/?group_name=US_Tranche_2026&$format=csv`,
+		baseUrl + "TotalBeneficiariesByPartnerTranche2.csv",
+	totalBeneficiariesBySectorUrl = baseUrl + "TotalBeneficiariesBySector.csv",
 	totalBeneficiariesBySectorTranche1Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByCluster/?group_name=US_Tranche1_2026&$format=csv`,
+		baseUrl + "TotalBeneficiariesBySectorTranche1.csv",
 	totalBeneficiariesBySectorTranche2Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByCluster/?group_name=US_Tranche2_2026&$format=csv`,
+		baseUrl + "TotalBeneficiariesBySectorTranche2.csv",
 	totalBeneficiariesByBeneficiaryTypeUrl =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByBenType/?group_name=US_Tranche_2026&$format=csv`,
+		baseUrl + "TotalBeneficiariesByBenType.csv",
 	totalBeneficiariesByBeneficiaryTypeTranche1Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByBenType/?group_name=US_Tranche1_2026&$format=csv`,
+		baseUrl + "TotalBeneficiariesByBenTypeTranche1.csv",
 	totalBeneficiariesByBeneficiaryTypeTranche2Url =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByBenType/?group_name=US_Tranche2_2026&$format=csv`,
-	templatesMasterUrl =
-		`${bdtApiBaseUrl}bdt2/api/public/v1/templates/?includeProjectCode=1`;
+		baseUrl + "TotalBeneficiariesByBenTypeTranche2.csv",
+	templatesMasterUrl = baseUrl + "TemplateMst.json",
+	projectSummaryUrl = baseUrl + "ProjectSummary.csv",
+	sectorsDataUrl = baseUrl + "SectorsData.csv",
+	allocationTypesMasterUrl = baseUrl + "MstAllocationsTypes.csv",
+	organizationMasterUrl = baseUrl + "MstOrganizations.csv",
+	cvaDataUrl = baseUrl + "CVAData.csv";
 
-function useData(
-	defaultFundType: number | null,
-	startYear: number | null,
-): {
+function useData(): {
 	data: Data;
 	lists: List;
 	inDataLists: InDataLists;
@@ -126,15 +113,6 @@ function useData(
 	progress: number;
 	totalFiles: number;
 } {
-	const fundType = defaultFundType ? defaultFundType : "",
-		yearRange = startYear ? `${startYear}_${new Date().getFullYear()}` : "";
-
-	const projectSummaryUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_PROJ_SUMMARY&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=${yearRange}&FundTypeId=${fundType}&$format=csv`,
-		sectorsDataUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_RPT_CLST_BENEF&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=${yearRange}&FundTypeId=${fundType}&$format=csv`,
-		allocationTypesMasterUrl = `https://cbpfapi.unocha.org/vo2/odata/AllocationTypes?PoolfundCodeAbbrv=&AllocationYear=${yearRange}&$format=csv`,
-		organizationMasterUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_ORG_SUMMARY&PoolfundCodeAbbrv=&FundTypeId=${fundType}&$format=csv`,
-		cvaDataUrl = `https://cbpfapib.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=APIDAT_CVA&PoolfundCodeAbbrv=&AllocationYear=&FundTypeId=${fundType}&$format=csv`;
-
 	const [data, setData] = useState<Data>([] as Data),
 		[lists, setLists] = useState<List>({} as List),
 		[inDataLists, setInDataLists] = useState<InDataLists>(
@@ -282,7 +260,11 @@ function useData(
 				setProgress,
 			),
 			trackProgress(
-				fetchFileDB<CvaMasterObject[]>("cvaMaster", cvaMasterUrl, "json"),
+				fetchFileDB<CvaMasterObject[]>(
+					"cvaMaster",
+					cvaMasterUrl,
+					"json",
+				),
 				setProgress,
 			),
 			trackProgress(
