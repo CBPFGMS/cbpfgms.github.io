@@ -81,55 +81,44 @@ type ReceiveDataArgs = [
 	TotalBeneficiariesObject[],
 ];
 
-//true: production API, false: staging API
-const isProdApi = true;
+const baseUrl =
+	"https://raw.githubusercontent.com/CBPFGMS/cbpfgms-data/master/utils/progress/data/";
 
-const prodApiUrl = "https://pfbi-eastus2-api-site.azurewebsites.net/",
-	stagingApiUrl = "https://pfbi-eastus2-api-site-api-dev.azurewebsites.net/",
-	bdtApiBaseUrl = isProdApi ? prodApiUrl : stagingApiUrl;
+const beneficiaryTypesMasterUrl = baseUrl + "MstBeneficiaryTypes.json",
+	pooledFundsMasterUrl = baseUrl + "MstPooledFund.csv",
+	allocationSourcesMasterUrl = baseUrl + "MstAllocationSource.csv",
+	organizationTypesMasterUrl = baseUrl + "MstOrgType.csv",
+	sectorsMasterUrl = baseUrl + "MstClusters.csv",
+	cvaMasterUrl = baseUrl + "MstCVA.json",
+	globalIndicatorsMasterUrl = baseUrl + "MstGlobalIndicators.csv",
+	emergenciesMasterUrl = baseUrl + "MstEmergencies.csv",
+	totalBeneficiariesUrl = baseUrl + "TotalBeneficiaries.csv",
+	totalBeneficiariesByPartnerUrl =
+		baseUrl + "TotalBeneficiariesByPartner.csv",
+	totalBeneficiariesBySectorUrl = baseUrl + "TotalBeneficiariesBySector.csv",
+	totalBeneficiariesByBeneficiaryTypeUrl =
+		baseUrl + "TotalBeneficiariesByBenType.csv",
+	totalBeneficiariesByDisabilityUrl =
+		baseUrl + "TotalBeneficiariesByDisability.csv",
+	totalBeneficiariesWithAllocTypeUrl =
+		baseUrl + "TotalBeneficiariesWithAllocType.csv",
+	totalBeneficiariesByPartnerWithAllocTypeUrl =
+		baseUrl + "TotalBeneficiariesByPartnerWithAllocType.csv",
+	totalBeneficiariesBySectorWithAllocTypeUrl =
+		baseUrl + "TotalBeneficiariesBySectorWithAllocType.csv",
+	totalBeneficiariesByBeneficiaryTypeWithAllocTypeUrl =
+		baseUrl + "TotalBeneficiariesByBenTypeWithAllocType.csv",
+	totalBeneficiariesByDisabilityWithAllocTypeUrl =
+		baseUrl + "TotalBeneficiariesByDisabilityWithAllocType.csv",
+	projectSummaryUrl = baseUrl + "ProjectSummary.csv",
+	sectorsDataUrl = baseUrl + "SectorsData.csv",
+	globalIndicatorsUrl = baseUrl + "GlobalIndicatorsData.csv",
+	emergenciesDataUrl = baseUrl + "EmergenciesData.csv",
+	allocationTypesMasterUrl = baseUrl + "MstAllocationsTypes.csv",
+	organizationMasterUrl = baseUrl + "MstOrganizations.csv",
+	cvaDataUrl = baseUrl + "CVAData.csv";
 
-const beneficiaryTypesMasterUrl =
-		"https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=BENEF_TYPE_MST",
-	pooledFundsMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstPooledFund?$format=csv",
-	allocationSourcesMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstAllocationSource?$format=csv",
-	organizationTypesMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstOrgType?$format=csv",
-	sectorsMasterUrl =
-		"https://cbpfapi.unocha.org/vo2/odata/MstClusters?$format=csv",
-	globalIndicatorsMasterUrl =
-		"https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=GLB_INDIC_MST&GlobalIndicatorType=&$format=csv",
-	emergenciesMasterUrl =
-		"https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=EMERG_TYPE_MST&$format=csv",
-	cvaMasterUrl =
-		"https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=MstCVAType",
-	totalBeneficiariesUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?$format=csv`,
-	totalBeneficiariesByPartnerUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByPartnerType/?$format=csv`,
-	totalBeneficiariesBySectorUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByCluster/?$format=csv`,
-	totalBeneficiariesByBeneficiaryTypeUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByBenType/?$format=csv`,
-	totalBeneficiariesByDisabilityUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByDisabilities/?$format=csv`,
-	totalBeneficiariesWithAllocTypeUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiary/?only_allocation=1&$format=csv`,
-	totalBeneficiariesByPartnerWithAllocTypeUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByPartnerType/?only_allocation=1&$format=csv`,
-	totalBeneficiariesBySectorWithAllocTypeUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByCluster/?only_allocation=1&$format=csv`,
-	totalBeneficiariesByBeneficiaryTypeWithAllocTypeUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByBenType/?only_allocation=1&$format=csv`,
-	totalBeneficiariesByDisabilityWithAllocTypeUrl = `${bdtApiBaseUrl}bdt2/api/public/v1/beneficiaryByDisabilities/?only_allocation=1&$format=csv`;
-
-function useData(
-	defaultFundType: number | null,
-	startYear: number | null,
-): UseDataReturn {
-	const fundType = defaultFundType ? defaultFundType : "",
-		yearRange = startYear ? `${startYear}_${new Date().getFullYear()}` : "";
-
-	const projectSummaryUrl = `https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_PROJ_SUMMARY_V4&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=${yearRange}&FundTypeId=${fundType}&$format=csv`,
-		sectorsDataUrl = `https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_RPT_CLST_BENEF&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=${yearRange}&FundTypeId=${fundType}&$format=csv`,
-		globalIndicatorsUrl = `https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_GLB_INDIC&PoolfundCodeAbbrv=&ShowAllPooledFunds=&AllocationYears=&IndicatorTypeId=&FundTypeId=${fundType}&$format=csv`,
-		emergenciesDataUrl = `https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PROJECT_EMERGENCY_OneGMS&PoolfundCodeAbbrv=&AllocationYear=&FundTypeId=${fundType}&$format=csv`,
-		allocationTypesMasterUrl = `https://cbpfapi.unocha.org/vo2/odata/AllocationTypes?PoolfundCodeAbbrv=&AllocationYear=${yearRange}&$format=csv`,
-		organizationMasterUrl = `https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=PF_ORG_SUMMARY&PoolfundCodeAbbrv=&FundTypeId=${fundType}&$format=csv`,
-		cvaDataUrl = `https://cbpfapi.unocha.org/vo3/odata/GlobalGenericDataExtract?SPCode=APIDAT_CVA&PoolfundCodeAbbrv=&AllocationYear=&FundTypeId=${fundType}&$format=csv`;
-
+function useData(): UseDataReturn {
 	const [data, setData] = useState<Data>([] as Data),
 		[dataIndicators, setDataIndicators] = useState<
 			GlobalIndicatorsObject[]
@@ -304,7 +293,11 @@ function useData(
 				setProgress,
 			),
 			trackProgress(
-				fetchFileDB<CvaMasterObject[]>("cvaMaster", cvaMasterUrl, "json"),
+				fetchFileDB<CvaMasterObject[]>(
+					"cvaMaster",
+					cvaMasterUrl,
+					"json",
+				),
 				setProgress,
 			),
 			trackProgress(

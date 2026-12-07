@@ -6,11 +6,9 @@ import MainContainer from "./components/MainContainer";
 
 type AppProps = {
 	defaultYear: number;
-	defaultFundType: number | null;
-	startYear: number | null;
 };
 
-function App({ defaultYear, defaultFundType, startYear }: AppProps) {
+function App({ defaultYear }: AppProps) {
 	const {
 		data,
 		dataIndicators,
@@ -30,7 +28,7 @@ function App({ defaultYear, defaultFundType, startYear }: AppProps) {
 		totalBeneficiariesBySectorWithAllocTypeData,
 		totalBeneficiariesByBeneficiaryTypeWithAllocTypeData,
 		totalBeneficiariesByDisabilityWithAllocTypeData,
-	} = useData(defaultFundType, startYear);
+	} = useData();
 
 	return loading ? (
 		<Loading
