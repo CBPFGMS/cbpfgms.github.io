@@ -1,4 +1,3 @@
-import fetchFile from "./fetchfile";
 import fetchFileDB from "./fetchfiledb";
 import type {
 	PooledFundsMasterObject,
@@ -67,32 +66,32 @@ export async function fetchAppData(startYear: number | null): Promise<AppData> {
 			"csv",
 		),
 		fetchFileDB<ActivitiesObject[]>("activities", activitiesUrl, "csv"),
-		fetchFile<PooledFundsMasterObject[]>(
+		fetchFileDB<PooledFundsMasterObject[]>(
 			"pooledFundsMaster",
 			pooledFundsMasterUrl,
 			"csv",
 		),
-		fetchFile<SectorsMasterObject[]>(
+		fetchFileDB<SectorsMasterObject[]>(
 			"sectorsMaster",
 			sectorsMasterUrl,
 			"csv",
 		),
-		fetchFile<OrganizationTypesMasterObject[]>(
+		fetchFileDB<OrganizationTypesMasterObject[]>(
 			"organizationTypesMaster",
 			organizationTypesMasterUrl,
 			"csv",
 		),
-		fetchFile<AllocationSourcesMasterObject[]>(
+		fetchFileDB<AllocationSourcesMasterObject[]>(
 			"allocationSourcesMaster",
 			allocationSourcesMasterUrl,
 			"csv",
 		),
-		fetchFile<ActivitiesMasterObject[]>(
+		fetchFileDB<ActivitiesMasterObject[]>(
 			"activitiesMaster",
 			activitiesMasterUrl,
 			"csv",
 		),
-		fetchFile<TemplatesMasterJson>(
+		fetchFileDB<TemplatesMasterJson>(
 			"templatesMaster",
 			templatesMasterUrl,
 			"json",
