@@ -8,7 +8,13 @@ export default defineConfig({
 	build: {
 		rollupOptions: {
 			output: {
-				assetFileNames: "[name][extname]", // No hash, keeps original name
+				entryFileNames: "activities-fasttrack.js",
+				assetFileNames: assetInfo => {
+					if (assetInfo.name?.endsWith(".css")) {
+						return "activities-fasttrack.css";
+					}
+					return "[name][extname]"; // No hash, keeps original name
+				},
 			},
 		},
 	},

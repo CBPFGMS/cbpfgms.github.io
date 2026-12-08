@@ -14,6 +14,7 @@ import Map from "./Map";
 import processMapData from "../utils/processmapdata";
 import Chip from "@mui/material/Chip";
 import ProjectsList from "./ProjectsList";
+import DownloadAndImageContainer from "./DownloadAndImageContainer";
 
 type MapSectionProps = {
 	data: Data;
@@ -54,6 +55,8 @@ function MapSection({
 
 	const listRef = useRef<HTMLDivElement>(null);
 
+	const mapRef = useRef<HTMLDivElement>(null);
+
 	useEffect(() => {
 		if (scrollTrigger > 0) {
 			listRef.current?.scrollIntoView({
@@ -91,6 +94,7 @@ function MapSection({
 				width: "100%",
 				justifyContent: "center",
 				mb: 6,
+				position: "relative",
 			}}
 		>
 			<Paper
@@ -118,6 +122,12 @@ function MapSection({
 					active={showMap}
 					done={false}
 				/>
+				{showMap && (
+					<DownloadAndImageContainer
+						refElement={mapRef}
+						fileName="map"
+					/>
+				)}
 				{!showMap && (
 					<Box
 						sx={{
@@ -179,6 +189,7 @@ function MapSection({
 								borderRadius: "8px",
 								overflow: "hidden",
 							}}
+							ref={mapRef}
 						>
 							<Map
 								mapData={mapDataObject.mapData}

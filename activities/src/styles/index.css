@@ -171,3 +171,7 @@ button:focus-visible {
 label {
 	margin-bottom: 0px !important;
 }
+
+.hiddenElement {
+	display: none !important;
+}
