@@ -1,10 +1,3 @@
-const fundColorStorageKey = "attribution-fund-color";
-const storedFundColor = window.localStorage.getItem(fundColorStorageKey);
-const fundColor =
-	storedFundColor && /^#[\da-f]{6}$/i.test(storedFundColor)
-		? storedFundColor
-		: "#E56A54";
-
 const colors = {
 	unColor: "#418fde",
 	unColorLighter: "#82b5e9",
@@ -19,8 +12,7 @@ const colors = {
 	inactiveBackground: "#4a5f78",
 	unColorChip: "#0c4783",
 	unColorChipLighter: "#185fa5",
-	fundColor, //IMPORTANT: change index.css as well, and donor's index.css
+	fundColor: "#E56A54", //IMPORTANT: change index.css as well, and donor's index.css
 } as const;
 
 export default colors;
-export { fundColorStorageKey };
