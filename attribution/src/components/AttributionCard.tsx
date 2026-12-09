@@ -150,13 +150,6 @@ function AttributionCards({
 								sx={{
 									display: "flex",
 									justifyContent: "center",
-									opacity: isTheOnlyCard ? 0.5 : 1,
-									filter: isTheOnlyCard
-										? "grayscale(100%)"
-										: "none",
-									pointerEvents: isTheOnlyCard
-										? "none"
-										: "auto",
 									padding: "3px",
 								}}
 							>

@@ -2,10 +2,7 @@ import Box from "@mui/material/Box";
 import { useEffect, useState } from "react";
 import colors from "../utils/colors";
 
-// Vite turns this into one lazy loader per file; nothing is fetched until a loader is called
-const loaders = import.meta.glob<{ default: MapData }>(
-	"../../scripts/maps/*.json",
-);
+const mapsUrl = "https://cbpfgms.github.io/pf-onebi-stag/assets/fund_maps/";
 
 type FundMapProps = {
 	iso2: string;
@@ -28,18 +25,15 @@ function FundMap({ iso2, name }: FundMapProps) {
 	} | null>(null);
 
 	useEffect(() => {
-		const load = loaders[`../../scripts/maps/${code}.json`];
-		if (!load) return;
-
-		let cancelled = false;
-		load()
-			.then(module => {
-				if (!cancelled) setLoaded({ code, data: module.default });
+		fetch(`${mapsUrl}${code}.json`)
+			.then(response => {
+				if (!response.ok)
+					throw new Error(`Could not load map: ${code}`);
+				return response.json() as Promise<MapData>;
 			})
-			.catch(() => {});
-		return () => {
-			cancelled = true; // ignore a slow response if the prop changed in the meantime
-		};
+			.then(data => {
+				setLoaded({ code, data });
+			});
 	}, [code]);
 
 	// Not found, still loading, or showing a previous country's data

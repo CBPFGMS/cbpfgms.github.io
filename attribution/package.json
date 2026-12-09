@@ -9,7 +9,7 @@
 		"lint": "eslint .",
 		"preview": "vite preview",
 		"copy-to-prod-inactive": "cp dist/attribution.js \"../../../OCHA Prod/pfdata-unocha-org/assets/js/\" && cp dist/attribution.css \"../../../OCHA Prod/pfdata-unocha-org/assets/css/\"",
-		"copy-to-stag": "cp dist/attribution.js \"../../cbpf-bi-stag/assets/js/\" && cp dist/attribution.css \"../../cbpf-bi-stag/assets/css/\""
+		"copy-to-stag": "cp dist/attribution.js \"../../pf-onebi-stag/assets/js/\" && cp dist/attribution.css \"../../pf-onebi-stag/assets/css/\""
 	},
 	"dependencies": {
 		"@emotion/react": "^11.14.0",

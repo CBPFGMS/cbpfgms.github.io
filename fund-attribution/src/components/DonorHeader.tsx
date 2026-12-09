@@ -27,7 +27,7 @@ function DonorHeader({ fund, lists }: DonorHeaderProps) {
 					gridRow: 1,
 					justifySelf: "end",
 					alignSelf: "center",
-					width: "15vw",
+					width: "20vh",
 					height: 0,
 					position: "relative",
 					marginTop: "-2.5em",
