@@ -53,7 +53,7 @@ export default function Container() {
 	}, []);
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "#f6f7f9" }}>
+		<Box sx={{ minHeight: "100vh", bgcolor: "#f6f7f9", mt: 5, mb: 5 }}>
 			<MuiContainer
 				component="header"
 				maxWidth="lg"
