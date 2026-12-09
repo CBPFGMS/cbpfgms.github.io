@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<link
+			rel="icon"
+			type="image/x-icon"
+			href="/favicon.ico"
+		/>
+		<link
+			rel="stylesheet"
+			crossorigin="anonymous"
+			href="https://fonts.googleapis.com/css?family=Montserrat:400,400i,700,700i,600,600i"
+		/>
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0"
+		/>
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+			integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+			crossorigin="anonymous"
+			referrerpolicy="no-referrer"
+		/>
+		<title>Fund Attributions</title>
+		<script type="module" crossorigin src="/fund-attribution.js"></script>
+		<link rel="stylesheet" crossorigin href="/fund-attribution.css">
+	</head>
+	<body
+		style="
+			margin: 0;
+			display: flex;
+			min-height: 100vh;
+			flex-direction: column;
+		"
+	>
+		<div
+			style="
+				display: flex;
+				background-color: #ffffff;
+				justify-content: start;
+				align-items: center;
+				flex-direction: column;
+				flex-grow: 1;
+				width: 100%;
+			"
+		>
+			<div
+				style="
+					font-family: Montserrat;
+					margin-top: 48px;
+					margin-bottom: 48px;
+					max-width: 1320px;
+					display: flex;
+					flex-grow: 1;
+					flex-direction: column;
+				"
+			>
+				<div>
+					<p
+						style="
+							font-size: 1em;
+							line-height: 1.6;
+							color: color-mix(
+								in srgb,
+								var(--fund-color) 50%,
+								black
+							);
+							background: color-mix(
+								in srgb,
+								var(--fund-color) 5%,
+								white
+							);
+							border: 1px solid
+								color-mix(in srgb, var(--fund-color) 25%, white);
+							border-left: 4px solid var(--fund-color);
+							border-radius: 8px;
+							padding: 14px 18px;
+							margin: 16px 12px;
+						"
+					>
+						This dashboard illustrates the results of funds'
+						allocations from Humanitarian Funds by attributing a
+						proportional share of each fund's allocation. Please
+						note that the dashboard is based on live data, and
+						attribution calculations are therefore subject to change
+						throughout the year as contribution and allocation data
+						evolves. Please hover over the figures for explanatory
+						notes.
+					</p>
+				</div>
+				<div
+					style="
+						background-color: #ffffff;
+						padding-top: 2em;
+						padding-bottom: 4em;
+						flex-grow: 1;
+						display: flex;
+						width: 100%;
+					"
+					id="fundattributionroot"
+					data-startyear="2024"
+					data-fundtype="1"
+				></div>
+			</div>
+		</div>
+	</body>
+</html>
