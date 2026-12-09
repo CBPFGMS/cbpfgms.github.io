@@ -8,4 +8,15 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        entryFileNames: 'fund-attrib-page.js',
+        assetFileNames: assetInfo =>
+          assetInfo.names.some(name => name.endsWith('.css'))
+            ? 'fund-attrib-page.css'
+            : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
 })

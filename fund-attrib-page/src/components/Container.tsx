@@ -17,16 +17,16 @@ import {
 } from "@mui/material";
 import { fetchContributionsForYears } from "../utils/fetchContributions";
 import { fetchFundMaster } from "../utils/fetchFundMaster";
-import {
-	getPooledFundsByYear,
-	type PooledFundRow,
-} from "../utils/pooledFunds";
+import { getPooledFundsByYear, type PooledFundRow } from "../utils/pooledFunds";
+import FundMap from "./FundMap";
 import constants from "../utils/constants";
 
 const { CONTRIBUTION_YEARS, fundColor } = constants;
 
 export default function Container() {
-	const [pooledFunds, setPooledFunds] = useState<PooledFundRow[] | null>(null);
+	const [pooledFunds, setPooledFunds] = useState<PooledFundRow[] | null>(
+		null,
+	);
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
@@ -186,15 +186,28 @@ export default function Container() {
 										}}
 									>
 										<TableCell>
-											<Typography
-												variant="body2"
+											<Box
 												sx={{
-													color: "text.primary",
-													fontWeight: 600,
+													display: "flex",
+													alignItems: "center",
+													gap: 1.5,
+													minWidth: 0,
 												}}
 											>
-												{fund.pooledFundName}
-											</Typography>
+												<FundMap
+													iso2={fund.iso2Code}
+													name={fund.pooledFundName}
+												/>
+												<Typography
+													variant="body2"
+													sx={{
+														color: "text.primary",
+														fontWeight: 600,
+													}}
+												>
+													{fund.pooledFundName}
+												</Typography>
+											</Box>
 										</TableCell>
 										<TableCell>
 											<Box
@@ -220,7 +233,7 @@ export default function Container() {
 										</TableCell>
 										<TableCell align="right">
 											<Link
-												href=""
+												href={`fundattribution.html?fund=${fund.pooledFundId}`}
 												underline="hover"
 												sx={{
 													color: fundColor,

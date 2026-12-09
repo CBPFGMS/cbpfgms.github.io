@@ -22,6 +22,19 @@ export const fundMasterSchema = z.object({
 	),
 });
 
+export const fundMapSchema = z.object({
+	viewBox: z.string(),
+	country: z.string(),
+	lines: z
+		.object({
+			boundary: z.string().optional(),
+			dashed: z.string().optional(),
+		})
+		.default({}),
+});
+
 export type ContributionData = z.infer<typeof contributionResponseSchema>;
 
 export type FundMasterData = z.infer<typeof fundMasterSchema>;
+
+export type FundMapData = z.infer<typeof fundMapSchema>;
