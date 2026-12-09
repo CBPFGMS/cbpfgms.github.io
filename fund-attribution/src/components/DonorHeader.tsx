@@ -16,8 +16,7 @@ function DonorHeader({ fund, lists }: DonorHeaderProps) {
 				display: "grid",
 				gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
 				alignItems: "center",
-				marginTop: "5em",
-				position: "relative",
+				marginTop: "4em",
 				gap: 3,
 			}}
 		>
@@ -28,25 +27,13 @@ function DonorHeader({ fund, lists }: DonorHeaderProps) {
 					justifySelf: "end",
 					alignSelf: "center",
 					width: "20vh",
-					height: 0,
-					position: "relative",
-					marginTop: "-2.5em",
+					marginTop: "-2em",
 				}}
 			>
-				<Box
-					sx={{
-						position: "absolute",
-						top: "50%",
-						left: 0,
-						width: "100%",
-						transform: "translateY(-50%)",
-					}}
-				>
-					<FundMap
-						iso2={lists.fundIsoCodes[fund]}
-						name={lists.fundNames[fund]}
-					/>
-				</Box>
+				<FundMap
+					iso2={lists.fundIsoCodes[fund]}
+					name={lists.fundNames[fund]}
+				/>
 			</Box>
 			<title>{`${lists.fundNames[fund]} attribution overview`}</title>
 			<Box

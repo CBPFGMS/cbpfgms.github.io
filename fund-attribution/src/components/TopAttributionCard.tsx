@@ -48,7 +48,7 @@ function TopAttributionCard({
 				display: "flex",
 				justifyContent: "center",
 				alignItems: "center",
-				marginTop: "3em",
+				marginTop: "1.5em",
 				marginBottom: "3em",
 			}}
 		>
