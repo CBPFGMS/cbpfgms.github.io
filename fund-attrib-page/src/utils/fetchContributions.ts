@@ -1,12 +1,7 @@
-import {
-	contributionResponseSchema,
-	type ContributionData,
-} from "./types";
+import { contributionResponseSchema, type ContributionData } from "./types";
 
 const API_URL =
 	"https://pfbi-eastus2-api-site.azurewebsites.net/donor_attribution/api/public/contributions";
-
-export const CONTRIBUTION_YEARS = [2024, 2025, 2026] as const;
 
 export async function fetchContributionsForYear(
 	year: number,

@@ -12,4 +12,16 @@ export const contributionResponseSchema = z.object({
 	),
 });
 
+export const fundMasterSchema = z.object({
+	value: z.array(
+		z.object({
+			PFId: z.number(),
+			PFName: z.string(),
+			PFCountryCode: z.string(),
+		}),
+	),
+});
+
 export type ContributionData = z.infer<typeof contributionResponseSchema>;
+
+export type FundMasterData = z.infer<typeof fundMasterSchema>;
