@@ -18,10 +18,8 @@ import processDataBarChart from "../utils/processdatabarchart";
 import ChartsContainer from "./ChartsContainer";
 import Partners from "./Partners";
 import NoData from "./NoData";
-// import getFlagSrc from "../utils/flagsrc";
 import NoAttribution from "./NoAttribution";
 import processLollipopData from "../utils/processlollipopdata";
-// import type { AllocationsLollipopObject } from "../utils/schemas";
 import LollipopContainer from "./LollipopContainer";
 import ContributionPercentage from "./ContributionPercentage";
 

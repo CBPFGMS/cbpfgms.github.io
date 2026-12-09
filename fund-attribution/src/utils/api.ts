@@ -405,6 +405,7 @@ export async function fetchAppData(
 		const { contributionsData, inContributionsDataLists, dataHasNSFT } =
 			processContributionsData({
 				dynamicContributionsResults,
+				lists,
 			});
 
 		const {

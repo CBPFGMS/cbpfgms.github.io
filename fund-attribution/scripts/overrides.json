@@ -1,0 +1,6 @@
+{
+	"FRA": { "minShare": 0.2 },
+	"USA": { "minShare": 0.3 },
+	"IDN": { "minShare": 0.001 },
+	"PHL": { "minShare": 0.001 }
+}

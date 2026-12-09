@@ -1,11 +1,13 @@
 import { type ContributionsJson, contributionsObjectSchema } from "./schemas";
-import warnInvalidSchema from "./warninvalid";
+import warnInvalidSchema, { simpleWarn } from "./warninvalid";
 import { constants } from "./constants";
+import type { List } from "./makelists";
 
 const { firstNSFTYear, USCode } = constants;
 
 type ProcessContributionsDataParams = {
 	dynamicContributionsResults: ContributionsJson[];
+	lists: List;
 };
 
 type fundDatum = {
@@ -33,6 +35,7 @@ type InContributionsDataListsValues = SetType<InContributionsDataLists>;
 
 function processContributionsData({
 	dynamicContributionsResults,
+	lists,
 }: ProcessContributionsDataParams): {
 	contributionsData: ContributionsData;
 	inContributionsDataLists: InContributionsDataLists;
@@ -66,6 +69,13 @@ function processContributionsData({
 					`contributions-${thisYear}-withUS:${contribution.meta.excludesUsa}`,
 					row,
 					parsedContributions.error.message,
+				);
+				return;
+			}
+
+			if (!lists.donorISO2Codes[row.donorId]) {
+				simpleWarn(
+					`No donor code found for ID ${row.donorId}. This donor will be skipped in the contributions data.`,
 				);
 				return;
 			}

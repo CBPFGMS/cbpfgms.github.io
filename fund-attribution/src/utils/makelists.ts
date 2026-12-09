@@ -78,6 +78,7 @@ export type List = {
 	donorGMSNames: ListObj;
 	donorISO2Codes: NullableListObj;
 	donorISO3Codes: NullableListObj;
+	donorIds: Set<number>;
 	fundIdsByName: { [key: string]: number };
 	validFunds: Set<number>;
 };
@@ -110,6 +111,7 @@ function makeLists({
 		donorGMSNames: {},
 		donorISO2Codes: {},
 		donorISO3Codes: {},
+		donorIds: new Set(),
 		fundIdsByName: {},
 		validFunds: new Set(),
 	};
@@ -238,6 +240,7 @@ function makeLists({
 			lists.donorGMSNames[d.DonorID] = d.DonorName;
 			lists.donorISO2Codes[d.DonorID] = d.CountryISO2;
 			lists.donorISO3Codes[d.DonorID] = d.CountryISO3;
+			lists.donorIds.add(d.DonorID);
 		} else {
 			warnInvalidSchema(
 				"DonorsMaster",

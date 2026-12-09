@@ -17,7 +17,7 @@ function PageController({ selectedFund }: PageControllerProps) {
 	}
 
 	if (contributionsData.length === 0) {
-		return <FundWithoutData fundName={lists.donorGMSNames[selectedFund]} />;
+		return <FundWithoutData fundName={lists.fundNames[selectedFund]} />;
 	}
 
 	return <MainContainer fund={selectedFund} />;
