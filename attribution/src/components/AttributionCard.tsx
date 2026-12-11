@@ -65,10 +65,10 @@ function AttributionCards({
 					borderRadius: "8px",
 					background: fundSelected
 						? `color-mix(in srgb, ${colors.donorColor} 2%, white)`
-						: "#fdfdfd",
+						: "#fbfbfb",
 					border: fundSelected
 						? `1px solid color-mix(in srgb, ${colors.donorColor} 50%, white)`
-						: "1px solid #e1e1e1",
+						: "none",
 					boxShadow: fundSelected
 						? "0 0 6px rgba(0, 0, 0, 0.2)"
 						: "none",
