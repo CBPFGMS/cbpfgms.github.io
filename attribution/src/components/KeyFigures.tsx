@@ -41,7 +41,7 @@ type CardsDatum = {
 const ink = "#444";
 const inkMuted = "#575e6e";
 const accent = colors.donorColor;
-const cardBackground = "#fafafa";
+const cardBackground = "#f6f6f6";
 const ringTrack = `color-mix(in srgb, ${accent} 20%, white)`;
 
 const RING_SIZE = 60;
