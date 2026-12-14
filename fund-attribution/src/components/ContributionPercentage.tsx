@@ -4,7 +4,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import colors from "../utils/colors";
-import toLocaleFixed from "../utils/localefixed";
+import { toLocaleFixedPercentage } from "../utils/localefixed";
 import IconsLegend from "./IconsLegend";
 
 const highlightedColor = colors.fundColor;
@@ -26,13 +26,6 @@ function ContributionPercentage({
 	function handleSelectAll() {
 		setDonors(allDonors);
 	}
-
-	const percentageValue =
-		percentage > 0.999
-			? ">99.9"
-			: percentage < 0.001
-				? "<0.1"
-				: toLocaleFixed(percentage * 100, 0, 1);
 
 	return (
 		<Card
@@ -119,7 +112,7 @@ function ContributionPercentage({
 								fontVariantNumeric: "tabular-nums",
 							}}
 						>
-							{percentageValue}%
+							{toLocaleFixedPercentage(percentage, 0, 1)}%
 						</Box>{" "}
 						of {fundName}&apos;s contributions. For showing the
 						actual allocation figures for {fundName}, please{" "}

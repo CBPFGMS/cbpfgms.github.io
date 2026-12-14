@@ -68,9 +68,7 @@ function PartnersTableHead({
 									size={22}
 									showTooltip={true}
 									fundName={fundName}
-									attribution={
-										Math.round(attribution * 1000) / 10
-									}
+									attribution={attribution}
 								/>
 							) : (
 								<AbsoluteIcon

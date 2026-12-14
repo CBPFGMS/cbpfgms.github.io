@@ -250,6 +250,7 @@ function MainContainer({ fund }: MainContainerProps) {
 							fundName={lists.fundNames[fund]}
 							attribution={attributions.global.fundPercentage}
 							lollipopData={lollipopData}
+							showPercentageIcons={showPercentageIcons}
 						/>
 						<SectionDivider title="Allocated values" />
 						<ChartsContainer

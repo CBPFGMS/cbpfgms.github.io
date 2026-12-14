@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import PercentIcon from "@mui/icons-material/Percent";
+import { toLocaleFixedPercentage } from "../utils/localefixed";
 
 type TooltipProps =
 	| {
@@ -35,7 +36,7 @@ function PercentageIcon({
 		<Box
 			{...(showTooltip && {
 				"data-tooltip-id": "tooltip",
-				"data-tooltip-content": `${valuesText} ${attribution}% (which is the percentage of contributions to ${fundName}) of the actual value${plural ? "s" : ""}.`,
+				"data-tooltip-content": `${valuesText} ${toLocaleFixedPercentage(attribution || 0, 0, 1)}% (which is the percentage of contributions to ${fundName}) of the actual value${plural ? "s" : ""}.`,
 				"data-tooltip-place": "top",
 			})}
 			sx={{

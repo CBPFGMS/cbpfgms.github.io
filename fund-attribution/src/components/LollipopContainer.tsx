@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from "react";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import PercentageIconLollipop from "./PercentageIconLollipop";
+import PercentageIcon from "./PercentageIcon";
 import { d3Chart } from "../charts/d3chartpbialp_attribution";
 import type { AllocationsLollipopObject } from "../utils/schemas";
 import { select } from "d3";
@@ -11,12 +11,14 @@ type LollipopContainerProps = {
 	fundName: string;
 	attribution: number;
 	lollipopData: AllocationsLollipopObject[];
+	showPercentageIcons: boolean;
 };
 
 function LollipopContainer({
 	fundName,
 	attribution,
 	lollipopData,
+	showPercentageIcons,
 }: LollipopContainerProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const drawRef = useRef<
@@ -62,10 +64,15 @@ function LollipopContainer({
 							flexDirection: "row",
 						}}
 					>
-						<PercentageIconLollipop
-							fundName={fundName}
-							attribution={attribution}
-						/>
+						{showPercentageIcons && (
+							<PercentageIcon
+								size={30}
+								showTooltip={true}
+								fundName={fundName}
+								attribution={attribution}
+								plural={true}
+							/>
+						)}
 						<Typography
 							style={{
 								color: "#444",

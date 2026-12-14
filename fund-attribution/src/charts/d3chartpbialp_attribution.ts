@@ -213,7 +213,14 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		function createLegend() {
 			legendDiv.style("opacity", chartState.netFunding === 1 ? 0 : 1);
 
-			legendDiv
+			const legendContainerEnter = legendDiv
+				.selectAll(".legendContainer")
+				.data([true])
+				.enter()
+				.append("div")
+				.attr("class", "legendContainer");
+
+			legendContainerEnter
 				.append("span")
 				.attr(
 					"class",
@@ -222,7 +229,7 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.style("color", underApprovalColor)
 				.text("*");
 
-			legendDiv
+			legendContainerEnter
 				.append("span")
 				.attr("class", "pbialpLegendTextNetFunding")
 				.style("color", "#666")
