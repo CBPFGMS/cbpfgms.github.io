@@ -15,6 +15,7 @@ import ProtectionIcon from "../assets/ProtectionIcon";
 import WloIcon from "../assets/WloIcon";
 import SvgIcon from "@mui/material/SvgIcon";
 import colors from "../utils/colors";
+import Divider from "@mui/material/Divider";
 
 type KeyFiguresProps = {
 	data: DataKeyFigures;
@@ -37,6 +38,93 @@ type CardsDatum = {
 	subTitle: string;
 	icon: typeof SvgIcon;
 };
+
+const ink = "#444";
+const inkMuted = "#575e6e";
+const accent = colors.fundColor;
+const cardBackground = "#fafafa";
+const ringTrack = `color-mix(in srgb, ${accent} 20%, white)`;
+
+const RING_SIZE = 60;
+const RING_STROKE = 7;
+const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+const placement = {
+	top: -20,
+	left: -6,
+	disc: "#ffffff",
+	outline: `0 0 0 6px #ffffff`,
+};
+// Space the card must reserve so the title clears the icon.
+const CONTENT_TOP_PADDING = RING_SIZE + placement.top + 4;
+
+type ShareRingProps = {
+	share: number;
+	icon: typeof SvgIcon;
+	tooltipText: string;
+};
+
+/** Icon inside a ring that fills to the attributed share of the total. */
+function ShareRing({
+	share,
+	icon: IconComponent,
+	tooltipText,
+}: ShareRingProps) {
+	const clamped = Math.min(Math.max(share, 0), 1);
+	const offset = RING_CIRCUMFERENCE * (1 - clamped);
+
+	return (
+		<Box
+			className="card-icon"
+			sx={{
+				position: "relative",
+				width: RING_SIZE,
+				height: RING_SIZE,
+				display: "flex",
+				alignItems: "center",
+				justifyContent: "center",
+			}}
+			data-tooltip-id="tooltip"
+			data-tooltip-content={tooltipText}
+			data-tooltip-place="top"
+		>
+			<svg
+				width={RING_SIZE}
+				height={RING_SIZE}
+				viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+				style={{ position: "absolute", inset: 0 }}
+				aria-hidden="true"
+			>
+				<circle
+					cx={RING_SIZE / 2}
+					cy={RING_SIZE / 2}
+					r={RING_RADIUS}
+					fill="none"
+					stroke={ringTrack}
+					strokeWidth={RING_STROKE}
+				/>
+				<circle
+					cx={RING_SIZE / 2}
+					cy={RING_SIZE / 2}
+					r={RING_RADIUS}
+					fill="none"
+					stroke={accent}
+					strokeWidth={RING_STROKE}
+					strokeLinecap="round"
+					strokeDasharray={RING_CIRCUMFERENCE}
+					strokeDashoffset={offset}
+					transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
+					style={{
+						transition:
+							"stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1)",
+					}}
+				/>
+			</svg>
+			<IconComponent sx={{ fontSize: "32px", color: accent }} />
+		</Box>
+	);
+}
 
 function KeyFigures({
 	data,
@@ -100,23 +188,23 @@ function KeyFigures({
 			container
 			sx={{
 				alignItems: "stretch",
-				marginTop: "52px",
-				marginBottom: "48px",
+				marginTop: "3em",
+				marginBottom: "3em",
 			}}
-			spacing={2}
+			spacing={2.5}
 		>
 			{cardsData.map((card, index) => {
-				const formattedValue = parseFloat(formatSIFloat(card.value));
-				const suffix = isNaN(+formatSIFloat(card.value).slice(-1))
-					? formatSIFloat(card.value).slice(-1)
+				const formatted = formatSIFloat(card.value);
+				const formattedValue = parseFloat(formatted);
+				const suffix = isNaN(+formatted.slice(-1))
+					? formatted.slice(-1)
 					: "";
-				const IconComponent = card.icon;
 
 				return (
 					<Grid
 						key={index}
 						className="keyfigures-card"
-						size={2}
+						size={{ xs: 6, md: 4, lg: 2 }}
 						sx={{
 							zIndex: 10,
 							display: "flex",
@@ -125,10 +213,14 @@ function KeyFigures({
 						<Box
 							sx={{
 								position: "relative",
-								background: "#ffffff",
-								borderRadius: "8px",
-								boxShadow: "0 4px 20px rgba(0, 0, 0, 0.1)",
-								overflow: "visible",
+								display: "flex",
+								flexDirection: "column",
+								alignItems: "center",
+								width: "100%",
+								padding: `${CONTENT_TOP_PADDING}px 12px 22px`,
+								textAlign: "center",
+								background: cardBackground,
+								borderRadius: "16px",
 							}}
 							data-tooltip-id="tooltip"
 							data-tooltip-content={`$${toLocaleFixed(card.value, 0, 2)}`}
@@ -137,77 +229,51 @@ function KeyFigures({
 							<Box
 								sx={{
 									position: "absolute",
-									top: "-32px",
-									left: "16px",
-									width: "52px",
-									height: "52px",
-									background: "#ffffff",
-									borderRadius: "8px",
-									border: "1px solid #ddd",
-									boxShadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
-									display: "flex",
-									alignItems: "center",
-									justifyContent: "center",
-									transition: "transform 0.2s ease-in-out",
+									top: placement.top,
+									left: placement.left,
+									borderRadius: "50%",
+									background: placement.disc,
+									boxShadow: placement.outline,
 								}}
-								className="card-icon"
 							>
-								<IconComponent
-									sx={{
-										fontSize: "44px",
-										color: "rgb(77 144 204)",
-									}}
+								<ShareRing
+									share={attribution}
+									icon={card.icon}
+									tooltipText={`${fundName}'s attribution percentage: ${Math.round(attribution * 1000) / 10}`}
 								/>
 							</Box>
-							<Box
+							<Typography
 								sx={{
-									background: `color-mix(in srgb, ${colors.fundColor} 80%, black)`,
-									borderRadius: "12px 12px 0 0",
-									minHeight: "78px",
+									fontSize: "18px",
+									fontWeight: 500,
+									color: ink,
+									lineHeight: 1.2,
+									minHeight: "2.4em",
 									display: "flex",
-									padding: "16px 6px 0px 6px",
-									textAlign: "center",
 									alignItems: "center",
-									justifyContent: "center",
 								}}
 							>
-								<Typography
-									style={{
-										fontSize: "1.2rem",
-										fontWeight: 600,
-										color: "#ffffff",
-										lineHeight: 1.2,
-										marginBottom: "0",
-									}}
-								>
-									{card.label}
-								</Typography>
-							</Box>
+								{card.label}
+							</Typography>
+							<Divider
+								sx={{
+									mt: 2,
+									mb: 2.5,
+								}}
+								flexItem
+								variant="fullWidth"
+							/>
 							<Box
 								sx={{
-									padding: "22px 12px 12px 12px",
-									textAlign: "center",
+									display: "flex",
+									alignItems: "center",
+									gap: "8px",
+									marginTop: "6px",
 								}}
 							>
-								<Typography
-									style={{
-										fontSize: "2.2rem",
-										fontWeight: 700,
-										color: `color-mix(in srgb, ${colors.fundColor} 80%, black)`,
-										lineHeight: 1,
-										marginBottom: "8px",
-									}}
-								>
-									{"$"}
-									<NumberAnimator
-										number={formattedValue}
-										type={card.type}
-									/>
-									{suffix}
-								</Typography>
 								{showPercentageIcons && (
 									<PercentageIcon
-										size={34}
+										size={24}
 										showTooltip={true}
 										fundName={fundName}
 										attribution={
@@ -217,16 +283,32 @@ function KeyFigures({
 								)}
 								<Typography
 									sx={{
-										fontSize: "0.8rem",
-										color: "#1a1a1a",
-										letterSpacing: "0.06em",
-										lineHeight: "1.6",
-										marginTop: "16px",
+										fontSize: "2rem",
+										fontWeight: 600,
+										color: `color-mix(in srgb, ${colors.fundColor} 85%, black)`,
+										lineHeight: 1,
+										letterSpacing: "-0.02em",
+										fontVariantNumeric: "tabular-nums",
 									}}
 								>
-									{card.subTitle}
+									{"$"}
+									<NumberAnimator
+										number={formattedValue}
+										type={card.type}
+									/>
+									{suffix}
 								</Typography>
 							</Box>
+							<Typography
+								sx={{
+									fontSize: "0.8rem",
+									color: inkMuted,
+									lineHeight: 1.5,
+									marginTop: "8px",
+								}}
+							>
+								{card.subTitle}
+							</Typography>
 						</Box>
 					</Grid>
 				);
