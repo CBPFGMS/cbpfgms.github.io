@@ -6,6 +6,7 @@ import PercentageIconLollipop from "./PercentageIconLollipop";
 import { d3Chart } from "../charts/d3chartpbialp_attribution";
 import type { AllocationsLollipopObject } from "../utils/schemas";
 import { select } from "d3";
+import colors from "../utils/colors";
 
 type LollipopContainerProps = {
 	donorName: string;
@@ -27,7 +28,7 @@ function LollipopContainer({
 		const node = containerRef.current;
 		if (!node) return;
 
-		drawRef.current = d3Chart(node);
+		drawRef.current = d3Chart(node, colors.donorColor);
 
 		return () => {
 			select(node).selectAll("*").remove();

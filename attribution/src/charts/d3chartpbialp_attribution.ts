@@ -7,6 +7,8 @@ type OrgTypes = (typeof partnerList)[number];
 
 type AllOrgTypes = (typeof partnerList)[number] | "total";
 
+type AllOrgNames = AllOrgTypes | "All Partners" | "National Partners";
+
 type NetFunding = (typeof netFundingOptions)[number];
 
 type ParallelDatum = {
@@ -27,7 +29,7 @@ type AverageDatum = Omit<
 >;
 
 type TooltipDatum = {
-	partner: string;
+	partner: AllOrgNames;
 	value: number;
 	percentage: number;
 	standard?: number;
@@ -71,7 +73,10 @@ const netFundingOptions = [1, 2] as const;
 
 type Data = Datum[];
 
-export function d3Chart(containerDivNode: HTMLDivElement): Draw {
+export function d3Chart(
+	containerDivNode: HTMLDivElement,
+	highlightColor: string,
+): Draw {
 	const containerDiv = d3.select(containerDivNode);
 
 	const width = 1024,
@@ -98,7 +103,6 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 		labelTextMaximumLength = 12,
 		underApprovalColor = "#E56A54",
 		paidSymbolSize = 16,
-		highlightColor = "sandybrown",
 		partnerListWithTotal: AllOrgTypes[] = [...partnerList, "total"],
 		formatSIaxes = d3.format("~s"),
 		formatMoney0Decimals = d3.format(",.0f"),
@@ -1960,12 +1964,14 @@ export function d3Chart(containerDivNode: HTMLDivElement): Draw {
 				.append("div")
 				.attr("class", "pbialpTooltipShare")
 				.text(
-					datum.percentage
-						? formatPercentOneDecimal(datum.percentage) +
+					datum.partner === "All Partners"
+						? ""
+						: datum.percentage
+							? formatPercentOneDecimal(datum.percentage) +
 								(cbpf === "All funds"
 									? " of all funds total"
 									: " of fund total")
-						: "",
+							: "",
 				);
 
 			if (
