@@ -12,8 +12,9 @@ import Chip from "@mui/material/Chip";
 import LanguageIcon from "@mui/icons-material/Language";
 import colors from "../utils/colors";
 import truncatePercentage from "../utils/truncatepercentage";
-import toLocaleFixed from "../utils/localefixed";
+import toLocaleFixed, { toLocaleFixedPercentage } from "../utils/localefixed";
 import FundChip from "./FundChip";
+import PaidIcon from "@mui/icons-material/Paid";
 
 const { firstNSFTYear, USCode } = constants;
 
@@ -29,6 +30,7 @@ type TopSelectorsProps = {
 	donors: number[];
 	attributions: Attributions;
 	dataHasNSFT: boolean;
+	showPercentageIcons: boolean;
 };
 
 const buttonsStyle = {
@@ -64,6 +66,7 @@ function TopSelectors({
 	donors,
 	attributions,
 	dataHasNSFT,
+	showPercentageIcons,
 }: TopSelectorsProps) {
 	const [stickyRef, isSticky] = useSticky<HTMLDivElement>();
 
@@ -178,6 +181,31 @@ function TopSelectors({
 							gap: "0.4em",
 						}}
 					>
+						{showPercentageIcons && (
+							<Chip
+								data-tooltip-id="tooltip"
+								data-tooltip-content={`Total contribution of the selected donors to ${lists.fundNames[fund]} is $${toLocaleFixed(attributions.global.fund, 0, 2)}, which corresponds to ${toLocaleFixedPercentage(attributions.global.fundPercentage, 0, 1)}% of the total $${toLocaleFixed(attributions.global.totalFund, 0, 2)} received by ${lists.fundNames[fund]}.`}
+								data-tooltip-place="bottom"
+								icon={
+									<PaidIcon
+										sx={{
+											color: `${colors.fundColor} !important`,
+										}}
+									/>
+								}
+								label={`${toLocaleFixedPercentage(attributions.global.fundPercentage, 0, 1)}%`}
+								size="medium"
+								sx={{
+									color: colors.fundColor,
+									backgroundColor: "#fff",
+									border: `1px solid ${colors.fundColor}`,
+									fontWeight: 500,
+									fontSize: "0.9rem",
+									height: 36,
+									marginRight: "1em",
+								}}
+							/>
+						)}
 						<Chip
 							data-tooltip-id="tooltip"
 							data-tooltip-content={`${lists.fundNames[fund]} combined attribution for the selected donors is $${toLocaleFixed(attributions.global.fund, 0, 2)}, which corresponds to ${lessThanMinimum || truncatedPercentage}% of the total $${toLocaleFixed(attributions.global.total, 0, 2)} donated from those donors.`}

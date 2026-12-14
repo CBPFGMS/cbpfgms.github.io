@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import formatSIFloat from "../utils/formatsi";
 import PercentageIcon from "./PercentageIcon";
 import type { DataKeyFigures } from "../utils/processdatakeyfigures";
-import toLocaleFixed from "../utils/localefixed";
+import toLocaleFixed, { toLocaleFixedPercentage } from "../utils/localefixed";
 import DisabilityIcon from "../assets/DisabilityIcon";
 import GbvIcon from "../assets/GbvIcon";
 import LocalizationIcon from "../assets/LocalizationIcon";
@@ -42,11 +42,13 @@ type CardsDatum = {
 const ink = "#444";
 const inkMuted = "#575e6e";
 const accent = colors.fundColor;
+const lightAccent = `color-mix(in srgb, ${accent} 30%, white)`;
 const cardBackground = "#f6f6f6";
 const ringTrack = `color-mix(in srgb, ${accent} 20%, white)`;
 
 const RING_SIZE = 60;
 const RING_STROKE = 7;
+const RING_STROKE_THIN = 5;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
@@ -63,6 +65,7 @@ type ShareRingProps = {
 	share: number;
 	icon: typeof SvgIcon;
 	tooltipText: string;
+	showRingPercentage: boolean;
 };
 
 /** Icon inside a ring that fills to the attributed share of the total. */
@@ -70,6 +73,7 @@ function ShareRing({
 	share,
 	icon: IconComponent,
 	tooltipText,
+	showRingPercentage,
 }: ShareRingProps) {
 	const capLimit = RING_STROKE / RING_CIRCUMFERENCE;
 	const clamped = Math.min(Math.max(share - capLimit, capLimit / 2), 1);
@@ -97,29 +101,35 @@ function ShareRing({
 				style={{ position: "absolute", inset: 0 }}
 				aria-hidden="true"
 			>
+				{showRingPercentage && (
+					<circle
+						cx={RING_SIZE / 2}
+						cy={RING_SIZE / 2}
+						r={RING_RADIUS}
+						fill="none"
+						stroke={ringTrack}
+						strokeWidth={RING_STROKE}
+					/>
+				)}
 				<circle
 					cx={RING_SIZE / 2}
 					cy={RING_SIZE / 2}
 					r={RING_RADIUS}
 					fill="none"
-					stroke={ringTrack}
-					strokeWidth={RING_STROKE}
-				/>
-				<circle
-					cx={RING_SIZE / 2}
-					cy={RING_SIZE / 2}
-					r={RING_RADIUS}
-					fill="none"
-					stroke={accent}
-					strokeWidth={RING_STROKE}
-					strokeLinecap="round"
-					strokeDasharray={RING_CIRCUMFERENCE}
-					strokeDashoffset={offset}
+					stroke={showRingPercentage ? accent : lightAccent}
+					strokeWidth={
+						showRingPercentage ? RING_STROKE : RING_STROKE_THIN
+					}
 					transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
 					style={{
 						transition:
 							"stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1)",
 					}}
+					{...(showRingPercentage && {
+						strokeLinecap: "round",
+						strokeDasharray: RING_CIRCUMFERENCE,
+						strokeDashoffset: offset,
+					})}
 				/>
 			</svg>
 			<IconComponent sx={{ fontSize: "32px", color: accent }} />
@@ -240,7 +250,8 @@ function KeyFigures({
 								<ShareRing
 									share={attribution}
 									icon={card.icon}
-									tooltipText={`Contributions to ${fundName}: ${Math.round(attribution * 1000) / 10}%`}
+									tooltipText={`Contributions to ${fundName}: ${toLocaleFixedPercentage(attribution, 0, 1)}%`}
+									showRingPercentage={showPercentageIcons}
 								/>
 							</Box>
 							<Typography

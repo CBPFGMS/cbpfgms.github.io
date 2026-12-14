@@ -9,7 +9,7 @@ type AttributionObject = {
 
 export type Attributions = {
 	[key: number]: AttributionObject;
-} & { global: AttributionObject };
+} & { global: AttributionObject & { totalFund: number } };
 
 type CalculateAttributionsParams = {
 	contributionsData: ContributionsData;
@@ -31,7 +31,13 @@ function calculateAttributions({
 	allDonors,
 }: CalculateAttributionsParams): Attributions {
 	const attributions: Attributions = {
-		global: { total: 0, fund: 0, percentage: 0, fundPercentage: 0 },
+		global: {
+			total: 0,
+			fund: 0,
+			percentage: 0,
+			fundPercentage: 0,
+			totalFund: 0,
+		},
 	};
 
 	contributionsData.forEach(datum => {
@@ -39,6 +45,7 @@ function calculateAttributions({
 			return;
 		}
 		if (year === datum.year) {
+			attributions.global.totalFund += datum.contribution;
 			if (donors.includes(datum.donor)) {
 				attributions.global.total += datum.totalContribution;
 				attributions.global.fund += datum.contribution;

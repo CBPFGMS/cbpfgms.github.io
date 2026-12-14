@@ -186,6 +186,7 @@ function MainContainer({ fund }: MainContainerProps) {
 				donors={donors}
 				attributions={attributions}
 				dataHasNSFT={dataHasNSFT}
+				showPercentageIcons={showPercentageIcons}
 			/>
 			<DonorHeader
 				fund={fund}
