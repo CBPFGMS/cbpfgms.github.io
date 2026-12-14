@@ -70,7 +70,8 @@ function ShareRing({
 	icon: IconComponent,
 	tooltipText,
 }: ShareRingProps) {
-	const clamped = Math.min(Math.max(share, 0), 1);
+	const capLimit = RING_STROKE / RING_CIRCUMFERENCE;
+	const clamped = Math.min(Math.max(share - capLimit, capLimit / 2), 1);
 	const offset = RING_CIRCUMFERENCE * (1 - clamped);
 
 	return (
@@ -233,7 +234,7 @@ function KeyFigures({ data, attribution, donorName }: KeyFiguresProps) {
 								<ShareRing
 									share={attribution}
 									icon={card.icon}
-									tooltipText={`${donorName}'s attribution percentage: ${Math.round(attribution * 1000) / 10}`}
+									tooltipText={`${donorName}'s attribution percentage: ${Math.round(attribution * 1000) / 10}%`}
 								/>
 							</Box>
 							<Typography

@@ -131,6 +131,10 @@ function ContributionPercentage({
 								minWidth: 0,
 								verticalAlign: "baseline",
 								color: highlightedColor,
+								border: "1px solid transparent",
+								"&:hover": {
+									borderColor: "currentColor",
+								},
 							}}
 						>
 							select all donors
