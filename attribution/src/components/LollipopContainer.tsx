@@ -31,7 +31,9 @@ function LollipopContainer({
 		drawRef.current = d3Chart(node, colors.donorColor);
 
 		return () => {
-			select(node).selectAll("*").remove();
+			const allNodes = select(node).selectAll("*");
+			allNodes.interrupt();
+			allNodes.remove();
 		};
 	}, []);
 

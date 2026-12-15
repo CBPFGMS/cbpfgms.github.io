@@ -24,6 +24,10 @@ interface LocalDatabase extends DBSchema {
 
 type CacheDb = IDBPDatabase<LocalDatabase>;
 
+const dbPromise = openCache();
+
+void dbPromise.then(db => cleanupExpiredCache(db));
+
 function withTimeout<T>(
 	promise: Promise<T>,
 	ms: number,
@@ -68,8 +72,6 @@ function openCache(): Promise<CacheDb | null> {
 		return Promise.resolve(null);
 	}
 }
-
-const dbPromise = openCache();
 
 function createTimeout(ms: number) {
 	const controller = new AbortController();
@@ -266,6 +268,33 @@ async function writeCache(
 	}
 }
 
+async function cleanupExpiredCache(db: CacheDb | null): Promise<void> {
+	if (!db) return;
+
+	try {
+		const transaction = db.transaction("files", "readwrite");
+		let cursor = await transaction.store.openCursor();
+
+		while (cursor) {
+			const entry = cursor.value;
+			const isExpired =
+				entry.buildVersion !== buildVersion ||
+				entry.timeStamp <= Date.now() - localStorageTime;
+
+			if (isExpired) {
+				console.warn("Cleared db file", entry);
+				await cursor.delete();
+			}
+
+			cursor = await cursor.continue();
+		}
+
+		await transaction.done;
+	} catch (error) {
+		console.warn("Could not clean up expired IndexedDB entries.", error);
+	}
+}
+
 async function fetchFileDB<T>(
 	fileName: string,
 	url: string,
@@ -285,23 +314,6 @@ async function fetchFileDB<T>(
 			consoleStyle,
 		);
 		return cached.data as T;
-	}
-
-	const keyPrefix = `${pageName}_${fileName}_`;
-	if (db) {
-		try {
-			const keys = await db.getAllKeys("files");
-			await Promise.all(
-				keys
-					.filter(key => key.startsWith(keyPrefix))
-					.map(key => db.delete("files", key)),
-			);
-		} catch (error) {
-			console.warn(
-				`Could not clean up old cache entries for ${fileName}.`,
-				error,
-			);
-		}
 	}
 
 	const data = await download<T>(fileName, url, method);

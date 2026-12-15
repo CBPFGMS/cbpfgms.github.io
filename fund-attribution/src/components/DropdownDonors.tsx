@@ -55,10 +55,13 @@ function DropdownDonors({
 		}
 	}
 
-	const namesListMemo = useMemo(() => {
-		allDonors.sort((a, b) => namesList[a].localeCompare(namesList[b]));
-		return allDonors;
-	}, [allDonors, namesList]);
+	const namesListMemo = useMemo(
+		() =>
+			[...allDonors].sort((a, b) =>
+				namesList[a].localeCompare(namesList[b]),
+			),
+		[allDonors, namesList],
+	);
 
 	return (
 		<div ref={selectRef}>

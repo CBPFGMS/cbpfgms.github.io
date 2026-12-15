@@ -55,10 +55,13 @@ function DropdownFunds({
 		}
 	}
 
-	const namesListMemo = useMemo(() => {
-		allFunds.sort((a, b) => namesList[a].localeCompare(namesList[b]));
-		return allFunds;
-	}, [allFunds, namesList]);
+	const namesListMemo = useMemo(
+		() =>
+			[...allFunds].sort((a, b) =>
+				namesList[a].localeCompare(namesList[b]),
+			),
+		[allFunds, namesList],
+	);
 
 	return (
 		<div ref={selectRef}>
