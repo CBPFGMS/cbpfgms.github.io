@@ -23,6 +23,7 @@ import NoAttribution from "./NoAttribution";
 import processLollipopData from "../utils/processlollipopdata";
 // import type { AllocationsLollipopObject } from "../utils/schemas";
 import LollipopContainer from "./LollipopContainer";
+import IconsLegend from "./IconsLegend";
 
 export type Charts = (typeof constants.charts)[number];
 
@@ -232,6 +233,8 @@ function MainContainer({ donor }: MainContainerProps) {
 						funds={funds}
 						allFunds={allFunds}
 						setFunds={setFunds}
+						inContributionsDataLists={inContributionsDataLists}
+						year={year}
 					/>
 				</>
 			)}
@@ -243,6 +246,7 @@ function MainContainer({ donor }: MainContainerProps) {
 			) : (
 				!hasNoAttributions && (
 					<>
+						<IconsLegend donorName={lists.donorGMSNames[donor]} />
 						<SectionDivider title="At a glance" />
 						<TopFigures
 							data={dataTopFigures}

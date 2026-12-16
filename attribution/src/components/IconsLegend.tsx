@@ -26,7 +26,8 @@ function IconsLegend({ donorName }: { donorName: string }) {
 				display: "flex",
 				flexDirection: "column",
 				alignItems: "flex-start",
-				marginTop: "2.5em",
+				marginTop: "5em",
+				marginBottom: "1em",
 				gap: "0.25em",
 			}}
 		>

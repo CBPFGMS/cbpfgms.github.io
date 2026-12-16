@@ -1,16 +1,17 @@
 import Box from "@mui/material/Box";
 import type { Attributions } from "../utils/calculateattributions";
+import type { InContributionsDataLists } from "../utils/processcontributionsdata";
 import { useState } from "react";
 import Snack from "./Snack";
 import Grid from "@mui/material/Grid";
 import type { List } from "../utils/makelists";
 import AttributionCard from "./AttributionCard";
+import AttributionCardRegional from "./AttributionCardRegional";
 import Typography from "@mui/material/Typography";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import ToggleButton from "@mui/material/ToggleButton";
 import { constants } from "../utils/constants";
 import NorthIcon from "@mui/icons-material/North";
-import IconsLegend from "./IconsLegend";
 import colors from "../utils/colors";
 import AttributionCardExplanation from "./AttributionCardExplanation";
 import Button from "@mui/material/Button";
@@ -22,6 +23,8 @@ type AttributionCardsContainerProps = {
 	funds: number[];
 	allFunds: number[];
 	setFunds: React.Dispatch<React.SetStateAction<number[]>>;
+	inContributionsDataLists: InContributionsDataLists;
+	year: number;
 };
 
 type SortOrder = "asc" | "desc";
@@ -37,6 +40,8 @@ function AttributionCardsContainer({
 	funds,
 	allFunds,
 	setFunds,
+	inContributionsDataLists,
+	year,
 }: AttributionCardsContainerProps) {
 	const [openSnack, setOpenSnack] = useState<boolean>(false);
 	const [openExplanation, setOpenExplanation] = useState<boolean>(false);
@@ -64,6 +69,13 @@ function AttributionCardsContainer({
 
 		return comparison * direction;
 	});
+
+	const regularFunds = sortedFunds.filter(id =>
+		inContributionsDataLists.regularFundsPerYear[year].has(id),
+	);
+	const regionalFunds = sortedFunds.filter(id =>
+		inContributionsDataLists.regionalFundsPerYear[year].has(id),
+	);
 
 	function handleClick(thisFund: number) {
 		if (funds.length === 1 && funds.includes(thisFund)) {
@@ -248,7 +260,7 @@ function AttributionCardsContainer({
 					width: "100%",
 				}}
 			>
-				{sortedFunds.map(fund => {
+				{regularFunds.map(fund => {
 					return (
 						<Grid
 							size={2.4}
@@ -270,7 +282,37 @@ function AttributionCardsContainer({
 					);
 				})}
 			</Grid>
-			<IconsLegend donorName={lists.donorGMSNames[donor]} />
+			<Grid
+				container
+				spacing={2}
+				className="regionalFunds"
+				sx={{
+					width: "100%",
+					mt: 8,
+				}}
+			>
+				{regionalFunds.map(fund => {
+					return (
+						<Grid
+							size={2.4}
+							key={fund}
+						>
+							<AttributionCardRegional
+								donorValue={attributions[fund].donor}
+								totalValue={attributions[fund].total}
+								percentage={attributions[fund].percentage}
+								fund={fund}
+								fundName={lists.fundNames[fund]}
+								donorName={lists.donorGMSNames[donor]}
+								funds={funds}
+								handleClick={handleClick}
+								handleClickKeepOnly={handleClickKeepOnly}
+								isTheOnlyCard={allFunds.length === 1}
+							/>
+						</Grid>
+					);
+				})}
+			</Grid>
 		</Box>
 	);
 }

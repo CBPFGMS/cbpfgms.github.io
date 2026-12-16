@@ -12,6 +12,7 @@ type donorDatum = {
 	totalContribution: number;
 	percentage: number;
 	hasUS: boolean;
+	isRHPF: boolean;
 };
 
 export type ContributionsData = donorDatum[];
@@ -19,6 +20,8 @@ export type ContributionsData = donorDatum[];
 export type InContributionsDataLists = {
 	years: Set<number>;
 	fundsPerYear: { [year: number]: Set<number> };
+	regularFundsPerYear: { [year: number]: Set<number> };
+	regionalFundsPerYear: { [year: number]: Set<number> };
 };
 
 type SetType<T> = {
@@ -37,6 +40,10 @@ function processContributionsData({
 
 	const yearsSet: Set<InContributionsDataListsValues["years"]> = new Set();
 	const fundsPerYear: InContributionsDataLists["fundsPerYear"] = {};
+	const regularFundsPerYear: InContributionsDataLists["regularFundsPerYear"] =
+		{};
+	const regionalFundsPerYear: InContributionsDataLists["regionalFundsPerYear"] =
+		{};
 
 	dynamicContributionsResults.forEach(contribution => {
 		const thisYear = contribution.meta.fiscalYear;
@@ -63,14 +70,28 @@ function processContributionsData({
 				return;
 			}
 
-			if (row.isPassThrough) {
-				return;
-			}
+			//this filters out RHPFs
+			// if (row.isPassThrough) {
+			// 	return;
+			// }
 
-			if (!fundsPerYear[thisYear]) {
-				fundsPerYear[thisYear] = new Set([row.pooledFundId]);
+			//this old snippet keeps all funds in the same set
+			// if (!fundsPerYear[thisYear]) {
+			// 	fundsPerYear[thisYear] = new Set([row.pooledFundId]);
+			// } else {
+			// 	fundsPerYear[thisYear].add(row.pooledFundId);
+			// }
+
+			(fundsPerYear[thisYear] ??= new Set()).add(row.pooledFundId);
+
+			if (row.isPassThrough) {
+				(regionalFundsPerYear[thisYear] ??= new Set()).add(
+					row.pooledFundId,
+				);
 			} else {
-				fundsPerYear[thisYear].add(row.pooledFundId);
+				(regularFundsPerYear[thisYear] ??= new Set()).add(
+					row.pooledFundId,
+				);
 			}
 
 			contributionsData.push({
@@ -80,6 +101,7 @@ function processContributionsData({
 				totalContribution: row.pooledFundTotal,
 				percentage: row.shareOfFundPercent,
 				hasUS: !contribution.meta.excludesUsa,
+				isRHPF: row.isPassThrough,
 			});
 		});
 	});
@@ -87,6 +109,8 @@ function processContributionsData({
 	const inContributionsDataLists: InContributionsDataLists = {
 		years: yearsSet,
 		fundsPerYear,
+		regularFundsPerYear,
+		regionalFundsPerYear,
 	};
 
 	return {
