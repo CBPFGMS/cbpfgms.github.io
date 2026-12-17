@@ -70,6 +70,8 @@ function processContributionsData({
 				return;
 			}
 
+			const isPassThrough = row.isPassThrough;
+
 			//this filters out RHPFs
 			// if (row.isPassThrough) {
 			// 	return;
@@ -84,7 +86,7 @@ function processContributionsData({
 
 			(fundsPerYear[thisYear] ??= new Set()).add(row.pooledFundId);
 
-			if (row.isPassThrough) {
+			if (isPassThrough) {
 				(regionalFundsPerYear[thisYear] ??= new Set()).add(
 					row.pooledFundId,
 				);
@@ -97,11 +99,13 @@ function processContributionsData({
 			contributionsData.push({
 				fund: row.pooledFundId,
 				year: thisYear,
-				contribution: row.attributedAmount,
+				contribution: !isPassThrough
+					? row.attributedAmount
+					: row.retainedAmount || 0,
 				totalContribution: row.pooledFundTotal,
 				percentage: row.shareOfFundPercent,
 				hasUS: !contribution.meta.excludesUsa,
-				isRHPF: row.isPassThrough,
+				isRHPF: isPassThrough,
 			});
 		});
 	});
@@ -112,6 +116,8 @@ function processContributionsData({
 		regularFundsPerYear,
 		regionalFundsPerYear,
 	};
+
+	console.log(inContributionsDataLists);
 
 	return {
 		contributionsData,

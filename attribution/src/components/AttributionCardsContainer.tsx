@@ -15,6 +15,7 @@ import NorthIcon from "@mui/icons-material/North";
 import colors from "../utils/colors";
 import AttributionCardExplanation from "./AttributionCardExplanation";
 import Button from "@mui/material/Button";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 
 type AttributionCardsContainerProps = {
 	attributions: Attributions;
@@ -71,11 +72,12 @@ function AttributionCardsContainer({
 	});
 
 	const regularFunds = sortedFunds.filter(id =>
-		inContributionsDataLists.regularFundsPerYear[year].has(id),
+		inContributionsDataLists.regularFundsPerYear[year]?.has(id),
 	);
 	const regionalFunds = sortedFunds.filter(id =>
-		inContributionsDataLists.regionalFundsPerYear[year].has(id),
+		inContributionsDataLists.regionalFundsPerYear[year]?.has(id),
 	);
+	const hasRegionalSelected = regionalFunds.some(rf => funds.includes(rf));
 
 	function handleClick(thisFund: number) {
 		if (funds.length === 1 && funds.includes(thisFund)) {
@@ -282,37 +284,102 @@ function AttributionCardsContainer({
 					);
 				})}
 			</Grid>
-			<Grid
-				container
-				spacing={2}
-				className="regionalFunds"
-				sx={{
-					width: "100%",
-					mt: 8,
-				}}
-			>
-				{regionalFunds.map(fund => {
-					return (
-						<Grid
-							size={2.4}
-							key={fund}
+			{regionalFunds.length > 0 && (
+				<Box
+					sx={{
+						width: "100%",
+						mt: 6,
+						border: "1px solid",
+						borderTop: `4px solid ${colors.unColor}`,
+						borderColor: hasRegionalSelected
+							? `color-mix(in srgb, ${colors.unColor} 30%, white)`
+							: "#eee",
+						borderRadius: "10px",
+						background: hasRegionalSelected
+							? `linear-gradient(180deg, color-mix(in srgb, ${colors.unColor} 7%, white) 0%, color-mix(in srgb, ${colors.unColor} 2%, white) 100%)`
+							: "#fcfcfc",
+						overflow: "hidden",
+					}}
+				>
+					<Box
+						sx={{
+							display: "flex",
+							alignItems: "center",
+							gap: "0.75em",
+							px: 2,
+							py: 1.25,
+							borderBottom: `1px solid color-mix(in srgb, ${colors.unColor} 18%, white)`,
+							opacity: !hasRegionalSelected ? 0.3 : 1,
+							filter: !hasRegionalSelected
+								? "grayscale(100%)"
+								: "none",
+						}}
+					>
+						<Box
+							sx={{
+								width: 36,
+								height: 36,
+								display: "grid",
+								placeItems: "center",
+								borderRadius: "50%",
+								color: colors.unColorChip,
+								background: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
+							}}
 						>
-							<AttributionCardRegional
-								donorValue={attributions[fund].donor}
-								totalValue={attributions[fund].total}
-								percentage={attributions[fund].percentage}
-								fund={fund}
-								fundName={lists.fundNames[fund]}
-								donorName={lists.donorGMSNames[donor]}
-								funds={funds}
-								handleClick={handleClick}
-								handleClickKeepOnly={handleClickKeepOnly}
-								isTheOnlyCard={allFunds.length === 1}
-							/>
-						</Grid>
-					);
-				})}
-			</Grid>
+							<PublicOutlinedIcon fontSize="small" />
+						</Box>
+						<Box>
+							<Typography
+								variant="h6"
+								sx={{
+									fontWeight: 600,
+									lineHeight: 1.2,
+									color: colors.unColorDarker,
+								}}
+							>
+								Regional funds
+							</Typography>
+							<Typography
+								variant="body2"
+								sx={{
+									color: "rgba(68, 68, 68, 0.78)",
+									mt: 0.5,
+								}}
+							>
+								The RHPF{regionalFunds.length > 1 ? "s" : 0}{" "}
+								below show values{" "}
+								<strong>not yet transferred</strong> to their
+								country envelopes.
+							</Typography>
+						</Box>
+					</Box>
+					<Grid
+						container
+						spacing={2}
+						sx={{ width: "100%", m: 0, p: 2 }}
+					>
+						{regionalFunds.map(fund => (
+							<Grid
+								size={3}
+								key={fund}
+							>
+								<AttributionCardRegional
+									donorValue={attributions[fund].donor}
+									totalValue={attributions[fund].total}
+									percentage={attributions[fund].percentage}
+									fund={fund}
+									fundName={lists.fundNames[fund]}
+									donorName={lists.donorGMSNames[donor]}
+									funds={funds}
+									handleClick={handleClick}
+									handleClickKeepOnly={handleClickKeepOnly}
+									isTheOnlyCard={allFunds.length === 1}
+								/>
+							</Grid>
+						))}
+					</Grid>
+				</Box>
+			)}
 		</Box>
 	);
 }

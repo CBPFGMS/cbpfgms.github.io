@@ -282,7 +282,6 @@ async function cleanupExpiredCache(db: CacheDb | null): Promise<void> {
 				entry.timeStamp <= Date.now() - localStorageTime;
 
 			if (isExpired) {
-				console.warn("Cleared db file", entry);
 				await cursor.delete();
 			}
 

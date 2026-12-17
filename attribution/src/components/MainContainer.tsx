@@ -240,6 +240,7 @@ function MainContainer({ donor }: MainContainerProps) {
 			)}
 			{hasNoData ? (
 				<>
+					<div style={{ marginTop: "5em" }}></div>
 					<SectionDivider title="Allocations" />
 					<NoData />
 				</>

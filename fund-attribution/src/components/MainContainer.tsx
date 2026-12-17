@@ -219,6 +219,7 @@ function MainContainer({ fund }: MainContainerProps) {
 			)}
 			{hasNoData ? (
 				<>
+					<div style={{ marginTop: "5em" }}></div>
 					<SectionDivider title="Allocations" />
 					<NoData />
 				</>

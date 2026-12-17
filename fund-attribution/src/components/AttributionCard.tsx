@@ -70,7 +70,7 @@ function AttributionCards({
 						: "#fbfbfb",
 					border: donorSelected
 						? `1px solid color-mix(in srgb, ${colors.fundColor} 50%, white)`
-						: "none",
+						: "1px solid transparent",
 					boxShadow: donorSelected
 						? "0 0 6px rgba(0, 0, 0, 0.2)"
 						: "none",

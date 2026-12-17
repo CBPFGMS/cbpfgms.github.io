@@ -9,6 +9,7 @@ import { constants } from "../utils/constants";
 import truncatePercentage from "../utils/truncatepercentage";
 import LaunchIcon from "@mui/icons-material/Launch";
 import colors from "../utils/colors";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 
 type AttributionCardsRegionalProps = {
 	donorValue: number;
@@ -63,14 +64,15 @@ function AttributionCardsRegional({
 					display: "flex",
 					height: "100%",
 					borderRadius: "8px",
+					borderTop: `3px solid ${colors.unColor}`,
 					background: fundSelected
-						? `color-mix(in srgb, ${colors.donorColor} 2%, white)`
-						: "#fbfbfb",
+						? `linear-gradient(145deg, color-mix(in srgb, ${colors.unColor} 10%, white), white 42%)`
+						: "#fff",
 					border: fundSelected
-						? `1px solid color-mix(in srgb, ${colors.donorColor} 50%, white)`
-						: "none",
+						? `1px solid color-mix(in srgb, ${colors.unColor} 50%, white)`
+						: "1px solid transparent",
 					boxShadow: fundSelected
-						? "0 0 6px rgba(0, 0, 0, 0.2)"
+						? `0 3px 10px color-mix(in srgb, ${colors.unColorDarker} 18%, transparent)`
 						: "none",
 				}}
 			>
@@ -78,14 +80,39 @@ function AttributionCardsRegional({
 					sx={{
 						display: "flex",
 						flexGrow: 1,
+						flexDirection: "column",
 						"&:last-child": {
 							paddingBottom: "16px",
 						},
 					}}
 				>
 					<Box
+						sx={{
+							display: "flex",
+							alignItems: "center",
+							alignSelf: "flex-start",
+							gap: "0.35em",
+							mb: 1,
+							px: "0.55em",
+							py: "0.22em",
+							borderRadius: "999px",
+							color: colors.unColorChip,
+							background: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
+							fontSize: "11px",
+							fontWeight: 700,
+							letterSpacing: "0.04em",
+							textTransform: "uppercase",
+							opacity: fundSelected ? 1 : cardOpacity,
+							filter: fundSelected ? "none" : "grayscale(100%)",
+						}}
+					>
+						<PublicOutlinedIcon sx={{ fontSize: "14px" }} />
+						Regional
+					</Box>
+					<Box
 						style={{
 							width: "100%",
+							minWidth: 0,
 							height: "100%",
 							display: "flex",
 							flexDirection: "column",
