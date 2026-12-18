@@ -3,18 +3,18 @@ import Typography from "@mui/material/Typography";
 import type { List } from "../utils/makelists";
 import FundMap from "./Map";
 
-type DonorHeaderProps = {
+type FundHeaderProps = {
 	fund: number;
 	lists: List;
 };
 
-function DonorHeader({ fund, lists }: DonorHeaderProps) {
+function FundHeader({ fund, lists }: FundHeaderProps) {
 	return (
 		<Box
 			sx={{
 				width: "100%",
 				display: "grid",
-				gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
+				gridTemplateColumns: "minmax(0, 1fr) fit-content(80%) minmax(0, 1fr)",
 				alignItems: "center",
 				marginTop: "4em",
 				gap: 3,
@@ -26,7 +26,7 @@ function DonorHeader({ fund, lists }: DonorHeaderProps) {
 					gridRow: 1,
 					justifySelf: "end",
 					alignSelf: "center",
-					width: "20vh",
+					width: "min(20vh, 100%)",
 					marginTop: "-2em",
 				}}
 			>
@@ -43,6 +43,11 @@ function DonorHeader({ fund, lists }: DonorHeaderProps) {
 					flexDirection: "column",
 					alignItems: "center",
 					gridColumn: 2,
+					gridRow: 1,
+					justifySelf: "center",
+					width: "100%",
+					maxWidth: "100%",
+					minWidth: 0,
 				}}
 			>
 				<Typography
@@ -74,4 +79,4 @@ function DonorHeader({ fund, lists }: DonorHeaderProps) {
 	);
 }
 
-export default DonorHeader;
+export default FundHeader;

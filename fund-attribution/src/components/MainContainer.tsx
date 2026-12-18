@@ -3,7 +3,7 @@ import Container from "@mui/material/Container";
 import { useAppData } from "../hooks/useappdata";
 import { constants } from "../utils/constants";
 import TopSelectors from "./TopSelectors";
-import DonorHeader from "./DonorHeader";
+import FundHeader from "./FundHeader";
 import calculateAttributions from "../utils/calculateattributions";
 import { Tooltip } from "react-tooltip";
 import TopAttributionCard from "./TopAttributionCard";
@@ -188,7 +188,7 @@ function MainContainer({ fund }: MainContainerProps) {
 				dataHasNSFT={dataHasNSFT}
 				showPercentageIcons={showPercentageIcons}
 			/>
-			<DonorHeader
+			<FundHeader
 				fund={fund}
 				lists={lists}
 			/>
