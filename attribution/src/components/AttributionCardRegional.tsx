@@ -127,6 +127,9 @@ function AttributionCardsRegional({
 							filter: fundSelected ? "none" : "grayscale(100%)",
 							cursor: regionalFundDatum ? "pointer" : "auto",
 						}}
+						data-tooltip-id="tooltip"
+						data-tooltip-content={`Click to show ${fundName} flow to its envelopes`}
+						data-tooltip-place="bottom"
 						onClick={() => setOpenBreakdown(true)}
 					>
 						<PublicOutlinedIcon sx={{ fontSize: "14px" }} />

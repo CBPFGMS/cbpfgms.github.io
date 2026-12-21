@@ -9,7 +9,6 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import Chip from "@mui/material/Chip";
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import formatSIFloat from "../utils/formatsi";
 import type { List } from "../utils/makelists";
 
@@ -609,191 +608,208 @@ function RegionaFundFlow({
 				)}
 				{regionalFundDatum && (
 					<Box
+						aria-hidden="true"
 						sx={{
-							display: "flex",
+							position: "relative",
+							width: "3px",
+							height: "36px",
+							margin: "12px auto 8px",
+							backgroundColor: "#aaa",
+							"&::after": {
+								content: '""',
+								position: "absolute",
+								left: "-3px",
+								bottom: "-1px",
+								width: "7px",
+								height: "7px",
+								borderRight: "2px solid #aaa",
+								borderBottom: "2px solid #aaa",
+								transform: "rotate(45deg)",
+							},
+						}}
+					/>
+				)}
+				{regionalFundDatum && (
+					<Box
+						component="fieldset"
+						sx={{
 							width: "100%",
-							marginTop: "28px",
+							margin: "12px 0 12px 0",
+							padding: "8px 16px 20px",
+							border: "1px solid",
+							borderColor: `color-mix(in srgb, ${colors.unColor} 28%, #dfe7ed)`,
+							borderRadius: "12px",
+							background: `linear-gradient(135deg, color-mix(in srgb, ${colors.unColor} 5%, white), white 72%)`,
+							boxSizing: "border-box",
+							minInlineSize: 0,
 						}}
 					>
-						<Box
+						<Typography
+							component="legend"
 							sx={{
-								width: LABEL_COLUMN_WIDTH,
-								flex: `0 0 ${LABEL_COLUMN_WIDTH}`,
-							}}
-						/>
-						<Box
-							sx={{
-								position: "relative",
-								width: "auto",
-								height: "32px",
-								display: "flex",
-								alignItems: "flex-start",
-								gap: "6px",
+								padding: "0 8px",
+								color: colors.unColorChip,
+								fontSize: "14px",
+								fontWeight: 500,
+								lineHeight: 1,
 							}}
 						>
-							<ArrowDownwardIcon
-								aria-hidden="true"
-								sx={{
-									fontSize: "24px",
-									color: "#87939d",
-									marginTop: "-4px",
-								}}
-							/>
-							<Typography
-								sx={{
-									color: "#46525e",
-									fontSize: "14px",
-									fontWeight: 700,
-									lineHeight: 1,
-									whiteSpace: "nowrap",
-								}}
-							>
-								Envelopes
-							</Typography>
-						</Box>
-					</Box>
-				)}
-				{regionalFundDatum?.envelopes.map(envelope => {
-					const envelopeName =
-						lists.fundNames[envelope.fundId] ??
-						`Fund ${envelope.fundId}`;
-					const envelopeTotalPercentage =
-						totalValue > 0
-							? Math.min(
-									Math.max(
-										(envelope.totalValue / totalValue) *
+							Envelopes
+						</Typography>
+						{regionalFundDatum.envelopes.map(envelope => {
+							const envelopeName =
+								lists.fundNames[envelope.fundId] ??
+								`Fund ${envelope.fundId}`;
+							const envelopeTotalPercentage =
+								totalValue > 0
+									? Math.min(
+											Math.max(
+												(envelope.totalValue /
+													totalValue) *
+													100,
+												0,
+											),
 											100,
-										0,
-									),
-									100,
-								)
-							: 0;
-					const envelopeValuePercentage =
-						totalValue > 0
-							? Math.min(
-									Math.max(
-										(envelope.value / totalValue) * 100,
-										0,
-									),
-									100,
-								)
-							: 0;
-					return (
-						<Box
-							key={envelope.fundId}
-							sx={{
-								display: "flex",
-								width: "100%",
-								alignItems: "center",
-								marginTop: "18px",
-							}}
-						>
-							<Typography
-								component="h3"
-								sx={{
-									width: LABEL_COLUMN_WIDTH,
-									paddingRight: "16px",
-									color: "#46525e",
-									fontSize: "18px",
-									fontWeight: 700,
-									lineHeight: 1.3,
-									textAlign: "right",
-								}}
-							>
-								{envelopeName}
-							</Typography>
-							<Box
-								sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}
-							>
+										)
+									: 0;
+							const envelopeValuePercentage =
+								totalValue > 0
+									? Math.min(
+											Math.max(
+												(envelope.value / totalValue) *
+													100,
+												0,
+											),
+											100,
+										)
+									: 0;
+							return (
 								<Box
+									key={envelope.fundId}
 									sx={{
 										display: "flex",
-										alignItems: "center",
 										width: "100%",
+										alignItems: "center",
+										marginTop: "18px",
 									}}
 								>
+									<Typography
+										component="h3"
+										sx={{
+											width: LABEL_COLUMN_WIDTH,
+											paddingRight: "16px",
+											color: "#46525e",
+											fontSize: "16px",
+											fontWeight: 400,
+											lineHeight: 1.3,
+											textAlign: "right",
+										}}
+									>
+										{envelopeName}
+									</Typography>
 									<Box
 										sx={{
-											position: "relative",
-											flex: 1,
+											width: CHART_COLUMN_WIDTH,
 											minWidth: 0,
 										}}
 									>
 										<Box
 											sx={{
-												width: `${envelopeTotalPercentage}%`,
-												height: "10px",
-												backgroundColor: "#ddd",
-												borderRadius: "5px",
-												overflow: "visible",
-												transition: "width 750ms ease",
+												display: "flex",
+												alignItems: "center",
+												width: "100%",
 											}}
 										>
 											<Box
 												sx={{
-													width: `${
-														envelopeTotalPercentage >
-														0
-															? (envelopeValuePercentage /
-																	envelopeTotalPercentage) *
-																100
-															: 0
-													}%`,
-													height: "100%",
-													backgroundColor:
-														colors.donorColor,
-													borderRadius: "5px",
-													transition:
-														"width 750ms ease",
+													position: "relative",
+													flex: 1,
+													minWidth: 0,
+												}}
+											>
+												<Box
+													sx={{
+														width: `${envelopeTotalPercentage}%`,
+														height: "10px",
+														backgroundColor: "#ddd",
+														borderRadius: "5px",
+														overflow: "visible",
+														transition:
+															"width 750ms ease",
+													}}
+												>
+													<Box
+														sx={{
+															width: `${
+																envelopeTotalPercentage >
+																0
+																	? (envelopeValuePercentage /
+																			envelopeTotalPercentage) *
+																		100
+																	: 0
+															}%`,
+															height: "100%",
+															backgroundColor:
+																colors.donorColor,
+															borderRadius: "5px",
+															transition:
+																"width 750ms ease",
+														}}
+													/>
+												</Box>
+												<Typography
+													sx={{
+														position: "absolute",
+														left: `${envelopeTotalPercentage}%`,
+														top: "50%",
+														marginLeft: "10px",
+														transform:
+															"translateY(-50%)",
+														color:
+															"color-mix(in srgb, " +
+															colors.donorColor +
+															" 75%, black)",
+														fontSize: "17px",
+														fontWeight: 600,
+														lineHeight: 1,
+														whiteSpace: "nowrap",
+													}}
+												>
+													$
+													{formatSIFloat(
+														envelope.value,
+													)}{" "}
+													<Box
+														component="span"
+														sx={{
+															color: "#888",
+															fontSize: "14px",
+															fontWeight: 400,
+														}}
+													>
+														(of $
+														{formatSIFloat(
+															envelope.totalValue,
+														)}
+														)
+													</Box>
+												</Typography>
+											</Box>
+											<Box
+												aria-hidden="true"
+												sx={{
+													marginLeft: "10px",
+													width: CHART_VALUE_WIDTH,
+													flex: `0 0 ${CHART_VALUE_WIDTH}`,
 												}}
 											/>
 										</Box>
-										<Typography
-											sx={{
-												position: "absolute",
-												left: `${envelopeTotalPercentage}%`,
-												top: "50%",
-												marginLeft: "10px",
-												transform: "translateY(-50%)",
-												color:
-													"color-mix(in srgb, " +
-													colors.donorColor +
-													" 75%, black)",
-												fontSize: "17px",
-												fontWeight: 700,
-												lineHeight: 1,
-												whiteSpace: "nowrap",
-											}}
-										>
-											${formatSIFloat(envelope.value)}{" "}
-											<Box
-												component="span"
-												sx={{
-													color: "#888",
-													fontSize: "14px",
-												}}
-											>
-												(of $
-												{formatSIFloat(
-													envelope.totalValue,
-												)}
-												)
-											</Box>
-										</Typography>
 									</Box>
-									<Box
-										aria-hidden="true"
-										sx={{
-											marginLeft: "10px",
-											width: CHART_VALUE_WIDTH,
-											flex: `0 0 ${CHART_VALUE_WIDTH}`,
-										}}
-									/>
 								</Box>
-							</Box>
-						</Box>
-					);
-				})}
+							);
+						})}
+					</Box>
+				)}
 			</DialogContent>
 		</Dialog>
 	);
