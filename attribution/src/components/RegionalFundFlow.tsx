@@ -5,6 +5,17 @@ import CloseIcon from "@mui/icons-material/Close";
 import colors from "../utils/colors";
 import type { RhpfDatum } from "../utils/calculaterhpfdata";
 import DialogContent from "@mui/material/DialogContent";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
+import Chip from "@mui/material/Chip";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import formatSIFloat from "../utils/formatsi";
+import type { List } from "../utils/makelists";
+
+const LABEL_COLUMN_WIDTH = "25%";
+const CHART_COLUMN_WIDTH = "75%";
+const CHART_VALUE_WIDTH = "60px";
 
 type RegionaFundFlowProps = {
 	open: boolean;
@@ -15,6 +26,7 @@ type RegionaFundFlowProps = {
 	fundName: string;
 	donorName: string;
 	lessThanMinimum: string;
+	lists: List;
 };
 
 function RegionaFundFlow({
@@ -24,9 +36,38 @@ function RegionaFundFlow({
 	donorName,
 	fundName,
 	lessThanMinimum,
-	percentage,
 	truncatedPercentageForDisplay,
+	lists,
 }: RegionaFundFlowProps) {
+	const percentageLabel = lessThanMinimum
+		? lessThanMinimum
+		: `${truncatedPercentageForDisplay}%`;
+	const totalValue = regionalFundDatum?.total ?? 0;
+	const donorValue = regionalFundDatum?.donor ?? 0;
+	const donorBarPercentage =
+		totalValue > 0 ? Math.min((donorValue / totalValue) * 100, 100) : 0;
+	const transferredValue = regionalFundDatum?.transferred ?? 0;
+	const retainedValue = regionalFundDatum?.retained ?? 0;
+	const transferredBarPercentage =
+		totalValue > 0
+			? Math.min(Math.max((transferredValue / totalValue) * 100, 0), 100)
+			: 0;
+	const retainedBarPercentage =
+		totalValue > 0
+			? Math.min(Math.max((retainedValue / totalValue) * 100, 0), 100)
+			: 0;
+	const passedOnwardValue = regionalFundDatum?.passedOnward ?? 0;
+	const passedOnwardBarPercentage =
+		totalValue > 0
+			? Math.min(Math.max((passedOnwardValue / totalValue) * 100, 0), 100)
+			: 0;
+	const donorLabelTransform =
+		donorBarPercentage >= 95
+			? "translateX(-100%)"
+			: donorBarPercentage <= 5
+				? "translateX(0)"
+				: "translateX(-50%)";
+
 	return (
 		<Dialog
 			open={open}
@@ -35,28 +76,725 @@ function RegionaFundFlow({
 			maxWidth="lg"
 			aria-labelledby="regional-fund-flow"
 			scroll="paper"
+			slotProps={{
+				paper: {
+					sx: {
+						borderRadius: "16px",
+						overflow: "hidden",
+					},
+				},
+			}}
 		>
 			<DialogTitle
 				id="regional-fund-flow"
 				sx={{
-					pr: 7,
-					color: `color-mix(in srgb, ${colors.donorColor} 60%, black)`,
+					position: "relative",
+					padding: {
+						xs: "22px 64px 20px 24px",
+						sm: "28px 72px 24px 32px",
+					},
+					background: `linear-gradient(135deg, color-mix(in srgb, ${colors.unColor} 9%, white), white 68%)`,
+					borderTop: `4px solid ${colors.unColor}`,
+					borderBottom: "1px solid",
+					borderBottomColor: `color-mix(in srgb, ${colors.unColor} 18%, #e6edf3)`,
 				}}
 			>
-				{fundName}
+				<Box
+					sx={{
+						display: "inline-flex",
+						alignItems: "center",
+						gap: "6px",
+						marginBottom: "8px",
+						padding: "4px 9px",
+						borderRadius: "999px",
+						color: colors.unColorChip,
+						backgroundColor: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
+						fontSize: "11px",
+						fontWeight: 800,
+						lineHeight: 1,
+						letterSpacing: "0.08em",
+						textTransform: "uppercase",
+					}}
+				>
+					<PublicOutlinedIcon sx={{ fontSize: "14px" }} />
+					Regional fund
+				</Box>
+				<Typography
+					component="h2"
+					sx={{
+						color: "#202a33",
+						fontSize: { xs: "24px", sm: "30px" },
+						fontWeight: 750,
+						lineHeight: 1.12,
+						letterSpacing: "-0.02em",
+					}}
+				>
+					{fundName}
+				</Typography>
+				<Typography
+					variant="body2"
+					sx={{
+						marginTop: "7px",
+						color: "#66727d",
+						fontSize: "14px",
+					}}
+				>
+					Attribution flow for {donorName}
+				</Typography>
 				<IconButton
 					aria-label="Close diagram"
 					onClick={onClose}
 					sx={{
 						position: "absolute",
-						right: 8,
-						top: 8,
+						right: { xs: 12, sm: 16 },
+						top: { xs: 12, sm: 16 },
+						width: 40,
+						height: 40,
+						color: "#66727d",
+						backgroundColor: "rgba(255, 255, 255, 0.82)",
+						border: "1px solid",
+						borderColor: `color-mix(in srgb, ${colors.unColor} 14%, #dfe7ed)`,
+						boxShadow: "0 2px 8px rgba(20, 67, 114, 0.08)",
+						"&:hover": {
+							color: colors.unColorChip,
+							backgroundColor: "white",
+						},
 					}}
 				>
 					<CloseIcon />
 				</IconButton>
 			</DialogTitle>
-			<DialogContent></DialogContent>
+			<DialogContent
+				sx={{
+					padding: { xs: "20px 24px", sm: "24px 32px" },
+				}}
+			>
+				<Typography
+					component="p"
+					sx={{
+						display: "flex",
+						alignItems: "center",
+						flexWrap: "wrap",
+						gap: "6px",
+						margin: 0,
+						marginTop: "1em",
+						color: "#46525e",
+						fontSize: { xs: "15px", sm: "16px" },
+						lineHeight: 1.7,
+					}}
+				>
+					<Box
+						component="strong"
+						sx={{ color: colors.unColorChip }}
+					>
+						Note:
+					</Box>
+					<span>
+						{fundName} and all its envelopes have the same
+						attribution for {donorName}, which is
+					</span>
+					<Chip
+						label={percentageLabel}
+						size="small"
+						sx={{
+							height: "28px",
+							color: "#fff",
+							backgroundColor: colors.donorColor,
+							fontWeight: 700,
+							fontSize: "14px",
+							"& .MuiChip-label": {
+								paddingLeft: "9px",
+								paddingRight: "9px",
+							},
+						}}
+					/>
+				</Typography>
+				<Box
+					component="aside"
+					aria-label="Chart legend"
+					sx={{
+						display: "flex",
+						alignItems: "center",
+						flexWrap: "wrap",
+						gap: { xs: "12px 18px", sm: "20px" },
+						marginTop: "14px",
+						color: "#46525e",
+						fontSize: "15px",
+					}}
+				>
+					<Box
+						sx={{
+							display: "inline-flex",
+							alignItems: "center",
+							gap: "7px",
+						}}
+					>
+						<Box
+							component="span"
+							aria-hidden="true"
+							sx={{
+								width: "13px",
+								height: "13px",
+								flexShrink: 0,
+								borderRadius: "2px",
+								backgroundColor: colors.donorColor,
+							}}
+						/>
+						<span>{donorName}</span>
+					</Box>
+					<Box
+						sx={{
+							display: "inline-flex",
+							alignItems: "center",
+							gap: "7px",
+						}}
+					>
+						<Box
+							component="span"
+							aria-hidden="true"
+							sx={{
+								width: "13px",
+								height: "13px",
+								flexShrink: 0,
+								borderRadius: "2px",
+								backgroundColor: "#ddd",
+							}}
+						/>
+						<span>Actual value</span>
+					</Box>
+				</Box>
+				{regionalFundDatum && (
+					<Box
+						sx={{
+							display: "flex",
+							width: "100%",
+							alignItems: "center",
+							marginTop: "28px",
+						}}
+					>
+						<Typography
+							component="h3"
+							sx={{
+								width: LABEL_COLUMN_WIDTH,
+								paddingRight: "16px",
+								color: "#46525e",
+								fontSize: "18px",
+								fontWeight: 700,
+								lineHeight: 1.3,
+								textAlign: "right",
+							}}
+						>
+							Contributions
+						</Typography>
+						<Box sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}>
+							<Box
+								sx={{
+									display: "flex",
+									alignItems: "center",
+									width: "100%",
+								}}
+							>
+								<Box
+									sx={{
+										position: "relative",
+										flex: 1,
+										minWidth: 0,
+									}}
+								>
+									<Box
+										sx={{
+											position: "absolute",
+											left: `${donorBarPercentage}%`,
+											top: "-22px",
+											width: 0,
+											height: 0,
+											zIndex: 2,
+											pointerEvents: "none",
+										}}
+									>
+										<Typography
+											component="span"
+											sx={{
+												display: "inline-block",
+												transform: donorLabelTransform,
+												color: `color-mix(in srgb, ${colors.donorColor} 75%, black)`,
+												fontSize: "17px",
+												fontWeight: 700,
+												lineHeight: 1,
+												whiteSpace: "nowrap",
+											}}
+										>
+											${formatSIFloat(donorValue)}
+										</Typography>
+									</Box>
+									<Box
+										className="attrib-prog-track attrib-pt-donor"
+										sx={{ width: "100%", minWidth: 0 }}
+									>
+										<Box
+											className="attrib-prog-fill"
+											sx={{
+												width: `${donorBarPercentage}%`,
+												backgroundColor:
+													colors.donorColor,
+												transition: "width 750ms ease",
+											}}
+										/>
+									</Box>
+								</Box>
+								<Typography
+									sx={{
+										marginLeft: "10px",
+										width: CHART_VALUE_WIDTH,
+										flex: `0 0 ${CHART_VALUE_WIDTH}`,
+										color: "#888",
+										fontSize: "14px",
+										fontWeight: 700,
+										lineHeight: 1,
+										whiteSpace: "nowrap",
+										textAlign: "left",
+									}}
+								>
+									${formatSIFloat(totalValue)}
+								</Typography>
+							</Box>
+						</Box>
+					</Box>
+				)}
+				{regionalFundDatum && (
+					<Box
+						sx={{
+							display: "flex",
+							width: "100%",
+							alignItems: "center",
+							marginTop: "36px",
+						}}
+					>
+						<Typography
+							component="h3"
+							sx={{
+								width: LABEL_COLUMN_WIDTH,
+								paddingRight: "16px",
+								color: "#46525e",
+								fontSize: "18px",
+								fontWeight: 700,
+								lineHeight: 1.3,
+								textAlign: "right",
+							}}
+						>
+							Contribution status
+						</Typography>
+						<Box sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}>
+							<Box
+								sx={{
+									display: "flex",
+									alignItems: "center",
+									width: "100%",
+								}}
+							>
+								<Box
+									sx={{
+										display: "flex",
+										position: "relative",
+										flex: 1,
+										minWidth: 0,
+										overflow: "visible",
+										borderRadius: "5px",
+									}}
+								>
+									<Box
+										sx={{
+											position: "relative",
+											width: `${transferredBarPercentage}%`,
+											flex: `0 0 ${transferredBarPercentage}%`,
+											height: "10px",
+											backgroundColor: colors.unColor,
+											borderRadius: "5px 0 0 5px",
+											overflow: "visible",
+											transition: "width 750ms ease",
+										}}
+									>
+										<Typography
+											component="span"
+											sx={{
+												position: "absolute",
+												left: "50%",
+												top: "-18px",
+												transform: "translateX(-50%)",
+												color: "#666",
+												fontSize: "13px",
+												fontWeight: 700,
+												lineHeight: 1,
+												whiteSpace: "nowrap",
+											}}
+										>
+											Transferred: $
+											{formatSIFloat(transferredValue)}
+										</Typography>
+									</Box>
+									<Box
+										sx={{
+											position: "relative",
+											width: `${retainedBarPercentage}%`,
+											flex: `0 0 ${retainedBarPercentage}%`,
+											height: "10px",
+											borderLeft: "2px solid #fff",
+											backgroundColor:
+												colors.unColorLighter,
+											borderRadius: "0 5px 5px 0",
+											overflow: "visible",
+											transition: "width 750ms ease",
+										}}
+									>
+										<Typography
+											component="span"
+											sx={{
+												position: "absolute",
+												left: "50%",
+												top: "-18px",
+												transform: "translateX(-50%)",
+												color: "#666",
+												fontSize: "13px",
+												fontWeight: 700,
+												lineHeight: 1,
+												whiteSpace: "nowrap",
+											}}
+										>
+											Retained: $
+											{formatSIFloat(retainedValue)}
+										</Typography>
+									</Box>
+								</Box>
+								<Box
+									aria-hidden="true"
+									sx={{
+										marginLeft: "10px",
+										width: CHART_VALUE_WIDTH,
+										flex: `0 0 ${CHART_VALUE_WIDTH}`,
+									}}
+								/>
+							</Box>
+						</Box>
+					</Box>
+				)}
+				{regionalFundDatum && (
+					<Box
+						sx={{
+							display: "flex",
+							width: "100%",
+							alignItems: "center",
+							marginTop: "36px",
+						}}
+					>
+						<Typography
+							component="h3"
+							sx={{
+								width: LABEL_COLUMN_WIDTH,
+								paddingRight: "16px",
+								color: "#46525e",
+								fontSize: "18px",
+								fontWeight: 700,
+								lineHeight: 1.3,
+								textAlign: "right",
+							}}
+						>
+							Transferred to envelopes
+						</Typography>
+						<Box sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}>
+							<Box
+								sx={{
+									display: "flex",
+									alignItems: "center",
+									width: "100%",
+								}}
+							>
+								<Box
+									sx={{
+										position: "relative",
+										flex: 1,
+										minWidth: 0,
+									}}
+								>
+									<Box
+										sx={{
+											position: "absolute",
+											left: `${passedOnwardBarPercentage}%`,
+											top: "-22px",
+											width: 0,
+											height: 0,
+											zIndex: 2,
+											pointerEvents: "none",
+										}}
+									>
+										<Typography
+											component="span"
+											sx={{
+												display: "inline-block",
+												transform:
+													passedOnwardBarPercentage >=
+													95
+														? "translateX(-100%)"
+														: passedOnwardBarPercentage <=
+															  5
+															? "translateX(0)"
+															: "translateX(-50%)",
+												color:
+													"color-mix(in srgb, " +
+													colors.donorColor +
+													" 75%, black)",
+												fontSize: "17px",
+												fontWeight: 700,
+												lineHeight: 1,
+												whiteSpace: "nowrap",
+											}}
+										>
+											${formatSIFloat(passedOnwardValue)}
+										</Typography>
+									</Box>
+									<Box
+										sx={{
+											width: `${transferredBarPercentage}%`,
+											height: "10px",
+											backgroundColor: "#ddd",
+											borderRadius: "5px",
+											overflow: "visible",
+											transition: "width 750ms ease",
+										}}
+									>
+										<Box
+											sx={{
+												width: `${
+													transferredBarPercentage > 0
+														? (passedOnwardBarPercentage /
+																transferredBarPercentage) *
+															100
+														: 0
+												}%`,
+												height: "100%",
+												backgroundColor:
+													colors.donorColor,
+												borderRadius: "5px",
+												transition: "width 750ms ease",
+											}}
+										/>
+									</Box>
+									<Typography
+										sx={{
+											position: "absolute",
+											left: `${transferredBarPercentage}%`,
+											top: "50%",
+											marginLeft: "10px",
+											transform: "translateY(-50%)",
+											color: "#888",
+											fontSize: "14px",
+											fontWeight: 700,
+											lineHeight: 1,
+											whiteSpace: "nowrap",
+										}}
+									>
+										${formatSIFloat(transferredValue)}
+									</Typography>
+								</Box>
+								<Box
+									aria-hidden="true"
+									sx={{
+										marginLeft: "10px",
+										width: CHART_VALUE_WIDTH,
+										flex: `0 0 ${CHART_VALUE_WIDTH}`,
+									}}
+								/>
+							</Box>
+						</Box>
+					</Box>
+				)}
+				{regionalFundDatum && (
+					<Box
+						sx={{
+							display: "flex",
+							width: "100%",
+							marginTop: "28px",
+						}}
+					>
+						<Box
+							sx={{
+								width: LABEL_COLUMN_WIDTH,
+								flex: `0 0 ${LABEL_COLUMN_WIDTH}`,
+							}}
+						/>
+						<Box
+							sx={{
+								position: "relative",
+								width: "auto",
+								height: "32px",
+								display: "flex",
+								alignItems: "flex-start",
+								gap: "6px",
+							}}
+						>
+							<ArrowDownwardIcon
+								aria-hidden="true"
+								sx={{
+									fontSize: "24px",
+									color: "#87939d",
+									marginTop: "-4px",
+								}}
+							/>
+							<Typography
+								sx={{
+									color: "#46525e",
+									fontSize: "14px",
+									fontWeight: 700,
+									lineHeight: 1,
+									whiteSpace: "nowrap",
+								}}
+							>
+								Envelopes
+							</Typography>
+						</Box>
+					</Box>
+				)}
+				{regionalFundDatum?.envelopes.map(envelope => {
+					const envelopeName =
+						lists.fundNames[envelope.fundId] ??
+						`Fund ${envelope.fundId}`;
+					const envelopeTotalPercentage =
+						totalValue > 0
+							? Math.min(
+									Math.max(
+										(envelope.totalValue / totalValue) *
+											100,
+										0,
+									),
+									100,
+								)
+							: 0;
+					const envelopeValuePercentage =
+						totalValue > 0
+							? Math.min(
+									Math.max(
+										(envelope.value / totalValue) * 100,
+										0,
+									),
+									100,
+								)
+							: 0;
+					return (
+						<Box
+							key={envelope.fundId}
+							sx={{
+								display: "flex",
+								width: "100%",
+								alignItems: "center",
+								marginTop: "18px",
+							}}
+						>
+							<Typography
+								component="h3"
+								sx={{
+									width: LABEL_COLUMN_WIDTH,
+									paddingRight: "16px",
+									color: "#46525e",
+									fontSize: "18px",
+									fontWeight: 700,
+									lineHeight: 1.3,
+									textAlign: "right",
+								}}
+							>
+								{envelopeName}
+							</Typography>
+							<Box
+								sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}
+							>
+								<Box
+									sx={{
+										display: "flex",
+										alignItems: "center",
+										width: "100%",
+									}}
+								>
+									<Box
+										sx={{
+											position: "relative",
+											flex: 1,
+											minWidth: 0,
+										}}
+									>
+										<Box
+											sx={{
+												width: `${envelopeTotalPercentage}%`,
+												height: "10px",
+												backgroundColor: "#ddd",
+												borderRadius: "5px",
+												overflow: "visible",
+												transition: "width 750ms ease",
+											}}
+										>
+											<Box
+												sx={{
+													width: `${
+														envelopeTotalPercentage >
+														0
+															? (envelopeValuePercentage /
+																	envelopeTotalPercentage) *
+																100
+															: 0
+													}%`,
+													height: "100%",
+													backgroundColor:
+														colors.donorColor,
+													borderRadius: "5px",
+													transition:
+														"width 750ms ease",
+												}}
+											/>
+										</Box>
+										<Typography
+											sx={{
+												position: "absolute",
+												left: `${envelopeTotalPercentage}%`,
+												top: "50%",
+												marginLeft: "10px",
+												transform: "translateY(-50%)",
+												color:
+													"color-mix(in srgb, " +
+													colors.donorColor +
+													" 75%, black)",
+												fontSize: "17px",
+												fontWeight: 700,
+												lineHeight: 1,
+												whiteSpace: "nowrap",
+											}}
+										>
+											${formatSIFloat(envelope.value)}{" "}
+											<Box
+												component="span"
+												sx={{
+													color: "#888",
+													fontSize: "14px",
+												}}
+											>
+												(of $
+												{formatSIFloat(
+													envelope.totalValue,
+												)}
+												)
+											</Box>
+										</Typography>
+									</Box>
+									<Box
+										aria-hidden="true"
+										sx={{
+											marginLeft: "10px",
+											width: CHART_VALUE_WIDTH,
+											flex: `0 0 ${CHART_VALUE_WIDTH}`,
+										}}
+									/>
+								</Box>
+							</Box>
+						</Box>
+					);
+				})}
+			</DialogContent>
 		</Dialog>
 	);
 }

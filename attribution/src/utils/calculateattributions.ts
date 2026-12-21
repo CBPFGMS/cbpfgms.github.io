@@ -6,6 +6,7 @@ type AttributionObject = {
 	percentage: number;
 	rhpfTotal?: number;
 	rhpfAttributed?: number;
+	rhpfPassedOnward?: number;
 };
 
 export type Attributions = {
@@ -56,6 +57,8 @@ function calculateAttributions({
 					attributions[datum.fund].rhpfTotal = datum.pooledFundTotal;
 					attributions[datum.fund].rhpfAttributed =
 						datum.attributedAmount;
+					attributions[datum.fund].rhpfPassedOnward =
+						datum.passedOnward;
 				}
 			}
 		}

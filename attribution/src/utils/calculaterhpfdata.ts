@@ -7,9 +7,11 @@ export type RhpfDatum = {
 	donor: number;
 	retained: number;
 	transferred: number;
+	passedOnward: number;
 	envelopes: {
 		fundId: number;
 		value: number;
+		totalValue: number;
 	}[];
 };
 
@@ -39,6 +41,7 @@ function calculateRhpfData({
 			retained: foundAttribution.donor,
 			transferred:
 				(foundAttribution.rhpfTotal || 0) - foundAttribution.donor,
+			passedOnward: foundAttribution.rhpfPassedOnward || 0,
 			envelopes: [],
 		};
 		const envelopes = lists.fundsPerRegionalFund.get(rf);
@@ -49,14 +52,20 @@ function calculateRhpfData({
 				if (foundEnvelope) {
 					rhpfDatum.envelopes.push({
 						fundId: envelope,
-						value: foundEnvelope.total,
+						value: foundEnvelope.donor,
+						totalValue: foundEnvelope.percentage
+							? foundEnvelope.donor / foundEnvelope.percentage
+							: 0,
 					});
 				}
 			});
 		}
 
+		rhpfDatum.envelopes.sort((a, b) => b.value - a.value);
+
 		rhpfData.set(rf, rhpfDatum);
 	});
+
 	return rhpfData;
 }
 

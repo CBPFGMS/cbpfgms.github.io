@@ -404,6 +404,7 @@ function AttributionCardsContainer({
 											regionalFundDatum={
 												regionalFundDatum
 											}
+											lists={lists}
 										/>
 									</Grid>
 								);

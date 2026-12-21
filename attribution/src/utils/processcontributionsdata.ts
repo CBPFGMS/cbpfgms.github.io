@@ -15,6 +15,7 @@ type donorDatum = {
 	isRHPF: boolean;
 	attributedAmount: number;
 	pooledFundTotal: number;
+	passedOnward: number;
 };
 
 export type ContributionsData = donorDatum[];
@@ -113,6 +114,7 @@ function processContributionsData({
 				isRHPF: isPassThrough,
 				attributedAmount: row.attributedAmount,
 				pooledFundTotal: row.pooledFundTotal,
+				passedOnward: row.passedOnwardAmount || 0,
 			});
 		});
 	});

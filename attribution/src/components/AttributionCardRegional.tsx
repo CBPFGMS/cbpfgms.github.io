@@ -13,6 +13,7 @@ import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import type { RhpfDatum } from "../utils/calculaterhpfdata";
 import { useState } from "react";
 import RegionalFundFlow from "./RegionalFundFlow";
+import type { List } from "../utils/makelists";
 
 type AttributionCardsRegionalProps = {
 	donorValue: number;
@@ -26,6 +27,7 @@ type AttributionCardsRegionalProps = {
 	handleClickKeepOnly: (thisFund: number) => void;
 	isTheOnlyCard: boolean;
 	regionalFundDatum: RhpfDatum | undefined;
+	lists: List;
 };
 
 const { cardOpacity } = constants;
@@ -42,6 +44,7 @@ function AttributionCardsRegional({
 	handleClickKeepOnly,
 	isTheOnlyCard,
 	regionalFundDatum,
+	lists,
 }: AttributionCardsRegionalProps) {
 	const [openBreakdown, setOpenBreakdown] = useState<boolean>(false);
 
@@ -73,6 +76,7 @@ function AttributionCardsRegional({
 				percentage={percentage}
 				truncatedPercentageForDisplay={truncatedPercentageForDisplay}
 				lessThanMinimum={lessThanMinimum}
+				lists={lists}
 			/>
 			<Card
 				variant="outlined"
@@ -126,7 +130,7 @@ function AttributionCardsRegional({
 						onClick={() => setOpenBreakdown(true)}
 					>
 						<PublicOutlinedIcon sx={{ fontSize: "14px" }} />
-						Regional
+						Regional Fund
 					</Box>
 					<Box
 						style={{
