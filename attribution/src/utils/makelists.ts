@@ -19,6 +19,9 @@ import {
 import warnInvalidSchema from "./warninvalid";
 import { makeAllocTypeId } from "./makealloctypeid";
 
+//FIX: VERY IMPORTANT! This has to come from an API
+import { regionalFundsMaster } from "../assets/regionalfundsmaster";
+
 type MakeListParams = {
 	allocationTypesMaster: AllocationTypesMasterObject[];
 	organizationMaster: OrganizationMasterObject[];
@@ -80,6 +83,8 @@ export type List = {
 	donorISO3Codes: NullableListObj;
 	fundIdsByName: { [key: string]: number };
 	validDonors: Set<number>;
+	regionalFunds: Set<number>;
+	fundsPerRegionalFund: Map<number, Set<number>>;
 };
 
 function makeLists({
@@ -112,6 +117,8 @@ function makeLists({
 		donorISO3Codes: {},
 		fundIdsByName: {},
 		validDonors: new Set(),
+		regionalFunds: new Set(),
+		fundsPerRegionalFund: new Map(),
 	};
 
 	pooledFundsMaster.forEach(d => {
@@ -244,6 +251,23 @@ function makeLists({
 				d,
 				parsedDonorsMaster.error.message,
 			);
+		}
+	});
+
+	regionalFundsMaster.programmes.forEach(program => {
+		const thisRhpfId = program.cbpfId;
+		const funds = new Set<number>();
+		if (thisRhpfId) {
+			lists.regionalFunds.add(thisRhpfId);
+			regionalFundsMaster.funds.forEach(pf => {
+				if (
+					pf.ProgrammeCBPFId === thisRhpfId &&
+					pf.CBPFId !== thisRhpfId
+				) {
+					funds.add(pf.CBPFId);
+				}
+			});
+			lists.fundsPerRegionalFund.set(thisRhpfId, funds);
 		}
 	});
 

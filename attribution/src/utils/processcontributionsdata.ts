@@ -13,6 +13,8 @@ type donorDatum = {
 	percentage: number;
 	hasUS: boolean;
 	isRHPF: boolean;
+	attributedAmount: number;
+	pooledFundTotal: number;
 };
 
 export type ContributionsData = donorDatum[];
@@ -102,10 +104,15 @@ function processContributionsData({
 				contribution: !isPassThrough
 					? row.attributedAmount
 					: row.retainedAmount || 0,
-				totalContribution: row.pooledFundTotal,
+				totalContribution: !isPassThrough
+					? row.pooledFundTotal
+					: (row.retainedAmount || 0) /
+						(row.shareOfFundPercent / 100),
 				percentage: row.shareOfFundPercent,
 				hasUS: !contribution.meta.excludesUsa,
 				isRHPF: isPassThrough,
+				attributedAmount: row.attributedAmount,
+				pooledFundTotal: row.pooledFundTotal,
 			});
 		});
 	});
@@ -116,8 +123,6 @@ function processContributionsData({
 		regularFundsPerYear,
 		regionalFundsPerYear,
 	};
-
-	console.log(inContributionsDataLists);
 
 	return {
 		contributionsData,

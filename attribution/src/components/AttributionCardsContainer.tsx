@@ -16,6 +16,7 @@ import colors from "../utils/colors";
 import AttributionCardExplanation from "./AttributionCardExplanation";
 import Button from "@mui/material/Button";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
+import calculateRhpfData from "../utils/calculaterhpfdata";
 
 type AttributionCardsContainerProps = {
 	attributions: Attributions;
@@ -77,7 +78,14 @@ function AttributionCardsContainer({
 	const regionalFunds = sortedFunds.filter(id =>
 		inContributionsDataLists.regionalFundsPerYear[year]?.has(id),
 	);
-	const hasRegionalSelected = regionalFunds.some(rf => funds.includes(rf));
+	const hasRegionalSelected =
+		regionalFunds.length > 0 &&
+		regionalFunds.some(rf => funds.includes(rf));
+
+	const regionalFundsData =
+		regionalFunds.length > 0
+			? calculateRhpfData({ attributions, lists, regionalFunds })
+			: null;
 
 	function handleClick(thisFund: number) {
 		if (funds.length === 1 && funds.includes(thisFund)) {
@@ -346,10 +354,13 @@ function AttributionCardsContainer({
 									mt: 0.5,
 								}}
 							>
-								The RHPF{regionalFunds.length > 1 ? "s" : 0}{" "}
-								below show values{" "}
-								<strong>not yet transferred</strong> to their
-								country envelopes.
+								<strong>Attention:</strong>: The RHPF
+								{regionalFunds.length > 1 ? "s" : 0} card
+								{regionalFunds.length > 1 ? "s" : 0} below show
+								values <strong>not yet transferred</strong> to
+								their country envelopes. For a detailed
+								breakdown including total values, please click
+								the REGIONAL chip.
 							</Typography>
 						</Box>
 					</Box>
@@ -358,25 +369,45 @@ function AttributionCardsContainer({
 						spacing={2}
 						sx={{ width: "100%", m: 0, p: 2 }}
 					>
-						{regionalFunds.map(fund => (
-							<Grid
-								size={3}
-								key={fund}
-							>
-								<AttributionCardRegional
-									donorValue={attributions[fund].donor}
-									totalValue={attributions[fund].total}
-									percentage={attributions[fund].percentage}
-									fund={fund}
-									fundName={lists.fundNames[fund]}
-									donorName={lists.donorGMSNames[donor]}
-									funds={funds}
-									handleClick={handleClick}
-									handleClickKeepOnly={handleClickKeepOnly}
-									isTheOnlyCard={allFunds.length === 1}
-								/>
-							</Grid>
-						))}
+						{regionalFundsData &&
+							regionalFunds.map(fund => {
+								const regionalFundDatum =
+									regionalFundsData.get(fund);
+								return (
+									<Grid
+										size={3}
+										key={fund}
+									>
+										<AttributionCardRegional
+											donorValue={
+												attributions[fund].donor
+											}
+											totalValue={
+												attributions[fund].total
+											}
+											percentage={
+												attributions[fund].percentage
+											}
+											fund={fund}
+											fundName={lists.fundNames[fund]}
+											donorName={
+												lists.donorGMSNames[donor]
+											}
+											funds={funds}
+											handleClick={handleClick}
+											handleClickKeepOnly={
+												handleClickKeepOnly
+											}
+											isTheOnlyCard={
+												allFunds.length === 1
+											}
+											regionalFundDatum={
+												regionalFundDatum
+											}
+										/>
+									</Grid>
+								);
+							})}
 					</Grid>
 				</Box>
 			)}

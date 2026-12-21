@@ -8,7 +8,7 @@
 			"type": "chrome",
 			"request": "launch",
 			"name": "Vite",
-			"url": "http://localhost:5173",
+			"url": "http://localhost:5173?fund=23",
 			"webRoot": "${workspaceFolder}"
 		}
 	]

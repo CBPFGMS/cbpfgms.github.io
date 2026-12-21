@@ -4,6 +4,8 @@ type AttributionObject = {
 	total: number;
 	donor: number;
 	percentage: number;
+	rhpfTotal?: number;
+	rhpfAttributed?: number;
 };
 
 export type Attributions = {
@@ -18,8 +20,9 @@ type CalculateAttributionsParams = {
 	allFunds: number[];
 };
 
-function roundWithEpsilon(num: number): number {
-	return Math.round((num + Number.EPSILON) * 1e4) / 1e4;
+export function roundWithEpsilon(num: number, decimals: number): number {
+	const factor = 10 ** decimals;
+	return Math.round((num + Number.EPSILON) * factor) / factor;
 }
 
 function calculateAttributions({
@@ -47,8 +50,13 @@ function calculateAttributions({
 				attributions[datum.fund] = {
 					total: datum.totalContribution,
 					donor: datum.contribution,
-					percentage: roundWithEpsilon(datum.percentage / 100),
+					percentage: roundWithEpsilon(datum.percentage / 100, 4),
 				};
+				if (datum.isRHPF) {
+					attributions[datum.fund].rhpfTotal = datum.pooledFundTotal;
+					attributions[datum.fund].rhpfAttributed =
+						datum.attributedAmount;
+				}
 			}
 		}
 	});
@@ -56,6 +64,7 @@ function calculateAttributions({
 	attributions.global.percentage = attributions.global.total
 		? roundWithEpsilon(
 				attributions.global.donor / attributions.global.total,
+				4,
 			)
 		: 0;
 

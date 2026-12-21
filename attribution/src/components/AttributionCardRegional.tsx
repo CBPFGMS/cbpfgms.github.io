@@ -10,6 +10,9 @@ import truncatePercentage from "../utils/truncatepercentage";
 import LaunchIcon from "@mui/icons-material/Launch";
 import colors from "../utils/colors";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
+import type { RhpfDatum } from "../utils/calculaterhpfdata";
+import { useState } from "react";
+import RegionalFundFlow from "./RegionalFundFlow";
 
 type AttributionCardsRegionalProps = {
 	donorValue: number;
@@ -22,6 +25,7 @@ type AttributionCardsRegionalProps = {
 	handleClick: (thisFund: number) => void;
 	handleClickKeepOnly: (thisFund: number) => void;
 	isTheOnlyCard: boolean;
+	regionalFundDatum: RhpfDatum | undefined;
 };
 
 const { cardOpacity } = constants;
@@ -37,7 +41,10 @@ function AttributionCardsRegional({
 	handleClick,
 	handleClickKeepOnly,
 	isTheOnlyCard,
+	regionalFundDatum,
 }: AttributionCardsRegionalProps) {
+	const [openBreakdown, setOpenBreakdown] = useState<boolean>(false);
+
 	const fundSelected = funds.includes(fund);
 	const isTheOnlySelectedFund = fundSelected && funds.length === 1;
 	const {
@@ -57,6 +64,16 @@ function AttributionCardsRegional({
 				flexDirection: "column",
 			}}
 		>
+			<RegionalFundFlow
+				open={openBreakdown}
+				onClose={() => setOpenBreakdown(false)}
+				regionalFundDatum={regionalFundDatum}
+				donorName={donorName}
+				fundName={fundName}
+				percentage={percentage}
+				truncatedPercentageForDisplay={truncatedPercentageForDisplay}
+				lessThanMinimum={lessThanMinimum}
+			/>
 			<Card
 				variant="outlined"
 				sx={{
@@ -104,7 +121,9 @@ function AttributionCardsRegional({
 							textTransform: "uppercase",
 							opacity: fundSelected ? 1 : cardOpacity,
 							filter: fundSelected ? "none" : "grayscale(100%)",
+							cursor: regionalFundDatum ? "pointer" : "auto",
 						}}
+						onClick={() => setOpenBreakdown(true)}
 					>
 						<PublicOutlinedIcon sx={{ fontSize: "14px" }} />
 						Regional
