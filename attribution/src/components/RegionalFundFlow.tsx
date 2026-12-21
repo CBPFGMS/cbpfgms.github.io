@@ -19,6 +19,79 @@ const CHART_VALUE_WIDTH = "60px";
 const TRANSFERRED_STATUS_COLOR = "#418fde";
 const RETAINED_STATUS_COLOR = "#a8b4bf";
 
+function getPercentage(value: number, total: number): number {
+	if (total <= 0) return 0;
+	return Math.min(Math.max((value / total) * 100, 0), 100);
+}
+
+function formatTooltipMoney(value: number): string {
+	return `$${toLocaleFixed(value, 0, 2)}`;
+}
+
+function createBarTooltip(
+	actualValue: number,
+	donorValue: number,
+	donorName: string,
+): string {
+	return `Actual value: ${formatTooltipMoney(actualValue)}\n${donorName} attribution: ${formatTooltipMoney(donorValue)}`;
+}
+
+type SummaryCardProps = {
+	title: string;
+	value: number;
+	valueColor: string;
+	borderColor: string;
+	background: string;
+};
+
+function SummaryCard({
+	title,
+	value,
+	valueColor,
+	borderColor,
+	background,
+}: SummaryCardProps) {
+	return (
+		<Box
+			sx={{
+				padding: "12px",
+				border: "1px solid",
+				borderColor,
+				borderRadius: "10px",
+				background,
+				display: "flex",
+				flexDirection: "column",
+				justifyContent: "space-between",
+			}}
+			data-tooltip-id="tooltip"
+			data-tooltip-content={formatTooltipMoney(value)}
+			data-tooltip-place="bottom"
+		>
+			<Typography
+				sx={{
+					color: "#66727d",
+					fontSize: "13px",
+					fontWeight: 500,
+					lineHeight: 1.25,
+				}}
+			>
+				{title}
+			</Typography>
+			<Typography
+				sx={{
+					marginTop: "7px",
+					color: valueColor,
+					fontSize: "18px",
+					fontWeight: 800,
+					lineHeight: 1,
+				}}
+			>
+				${formatSIFloat(value)}
+			</Typography>
+		</Box>
+	);
+}
+
 type RegionaFundFlowProps = {
 	open: boolean;
 	onClose: () => void;
@@ -41,24 +114,24 @@ function RegionaFundFlow({
 	truncatedPercentageForDisplay,
 	lists,
 }: RegionaFundFlowProps) {
+	console.log(regionalFundDatum);
 	const percentageLabel = lessThanMinimum
 		? lessThanMinimum
 		: `${truncatedPercentageForDisplay}%`;
 	const totalValue = regionalFundDatum?.total ?? 0;
 	const donorValue = regionalFundDatum?.donor ?? 0;
-	const donorBarPercentage =
-		totalValue > 0 ? Math.min((donorValue / totalValue) * 100, 100) : 0;
+	const donorBarPercentage = getPercentage(donorValue, totalValue);
 	const transferredValue = regionalFundDatum?.transferred ?? 0;
 	const retainedValue = regionalFundDatum?.retained ?? 0;
-	const transferredBarPercentage =
-		totalValue > 0
-			? Math.min(Math.max((transferredValue / totalValue) * 100, 0), 100)
-			: 0;
+	const transferredBarPercentage = getPercentage(
+		transferredValue,
+		totalValue,
+	);
 	const passedOnwardValue = regionalFundDatum?.passedOnward ?? 0;
-	const passedOnwardBarPercentage =
-		totalValue > 0
-			? Math.min(Math.max((passedOnwardValue / totalValue) * 100, 0), 100)
-			: 0;
+	const passedOnwardBarPercentage = getPercentage(
+		passedOnwardValue,
+		totalValue,
+	);
 	const donorLabelTransform =
 		donorBarPercentage >= 95
 			? "translateX(-100%)"
@@ -229,154 +302,34 @@ function RegionaFundFlow({
 									gap: "12px",
 								}}
 							>
-								<Box
-									sx={{
-										padding: "12px",
-										border: "1px solid #e5eaee",
-										borderRadius: "10px",
-										background:
-											"linear-gradient(145deg, #fafbfc, #fff)",
-										display: "flex",
-										flexDirection: "column",
-										justifyContent: "space-between",
-									}}
-									data-tooltip-id="tooltip"
-									data-tooltip-content={`$${toLocaleFixed(totalValue, 0, 2)}`}
-									data-tooltip-place="bottom"
-								>
-									<Typography
-										sx={{
-											color: "#66727d",
-											fontSize: "13px",
-											fontWeight: 500,
-											lineHeight: 1.25,
-										}}
-									>
-										Total Contributions
-									</Typography>
-									<Typography
-										sx={{
-											marginTop: "7px",
-											color: "#46525e",
-											fontSize: "18px",
-											fontWeight: 800,
-											lineHeight: 1,
-										}}
-									>
-										${formatSIFloat(totalValue)}
-									</Typography>
-								</Box>
-								<Box
-									sx={{
-										padding: "12px",
-										border: "1px solid",
-										borderColor: `color-mix(in srgb, ${colors.donorColor} 18%, #e5eaee)`,
-										borderRadius: "10px",
-										background: `linear-gradient(145deg, color-mix(in srgb, ${colors.donorColor} 7%, white), #fff)`,
-										display: "flex",
-										flexDirection: "column",
-										justifyContent: "space-between",
-									}}
-									data-tooltip-id="tooltip"
-									data-tooltip-content={`$${toLocaleFixed(donorValue, 0, 2)}`}
-									data-tooltip-place="bottom"
-								>
-									<Typography
-										sx={{
-											color: "#66727d",
-											fontSize: "13px",
-											fontWeight: 500,
-											lineHeight: 1.25,
-										}}
-									>
-										{donorName} attributed amount
-									</Typography>
-									<Typography
-										sx={{
-											marginTop: "7px",
-											color: `color-mix(in srgb, ${colors.donorColor} 75%, black)`,
-											fontSize: "18px",
-											fontWeight: 800,
-											lineHeight: 1,
-										}}
-									>
-										${formatSIFloat(donorValue)}
-									</Typography>
-								</Box>
-								<Box
-									sx={{
-										padding: "12px",
-										border: "1px solid",
-										borderColor: `color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 24%, #e5eaee)`,
-										borderRadius: "10px",
-										background: `linear-gradient(145deg, color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 8%, white), #fff)`,
-										display: "flex",
-										flexDirection: "column",
-										justifyContent: "space-between",
-									}}
-									data-tooltip-id="tooltip"
-									data-tooltip-content={`$${toLocaleFixed(transferredValue, 0, 2)}`}
-									data-tooltip-place="bottom"
-								>
-									<Typography
-										sx={{
-											color: "#66727d",
-											fontSize: "13px",
-											fontWeight: 500,
-											lineHeight: 1.25,
-										}}
-									>
-										Transferred amount
-									</Typography>
-									<Typography
-										sx={{
-											marginTop: "7px",
-											color: TRANSFERRED_STATUS_COLOR,
-											fontSize: "18px",
-											fontWeight: 800,
-											lineHeight: 1,
-										}}
-									>
-										${formatSIFloat(transferredValue)}
-									</Typography>
-								</Box>
-								<Box
-									sx={{
-										padding: "12px",
-										border: "1px solid",
-										borderColor: `color-mix(in srgb, ${RETAINED_STATUS_COLOR} 35%, #e5eaee)`,
-										borderRadius: "10px",
-										background: `linear-gradient(145deg, color-mix(in srgb, ${RETAINED_STATUS_COLOR} 12%, white), #fff)`,
-										display: "flex",
-										flexDirection: "column",
-										justifyContent: "space-between",
-									}}
-									data-tooltip-id="tooltip"
-									data-tooltip-content={`$${toLocaleFixed(retainedValue, 0, 2)}`}
-									data-tooltip-place="bottom"
-								>
-									<Typography
-										sx={{
-											color: "#66727d",
-											fontSize: "13px",
-											fontWeight: 500,
-											lineHeight: 1.25,
-										}}
-									>
-										Retained amount
-									</Typography>
-									<Typography
-										sx={{
-											marginTop: "7px",
-											color: "#5d6973",
-											fontSize: "18px",
-											fontWeight: 800,
-											lineHeight: 1,
-										}}
-									>
-										${formatSIFloat(retainedValue)}
-									</Typography>
-								</Box>
+								<SummaryCard
+									title="Total Contributions"
+									value={totalValue}
+									valueColor="#46525e"
+									borderColor="#e5eaee"
+									background="linear-gradient(145deg, #fafbfc, #fff)"
+								/>
+								<SummaryCard
+									title={`${donorName} attributed amount`}
+									value={donorValue}
+									valueColor={`color-mix(in srgb, ${colors.donorColor} 75%, black)`}
+									borderColor={`color-mix(in srgb, ${colors.donorColor} 18%, #e5eaee)`}
+									background={`linear-gradient(145deg, color-mix(in srgb, ${colors.donorColor} 7%, white), #fff)`}
+								/>
+								<SummaryCard
+									title="Transferred amount"
+									value={transferredValue}
+									valueColor={TRANSFERRED_STATUS_COLOR}
+									borderColor={`color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 24%, #e5eaee)`}
+									background={`linear-gradient(145deg, color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 8%, white), #fff)`}
+								/>
+								<SummaryCard
+									title="Retained amount"
+									value={retainedValue}
+									valueColor="#5d6973"
+									borderColor={`color-mix(in srgb, ${RETAINED_STATUS_COLOR} 35%, #e5eaee)`}
+									background={`linear-gradient(145deg, color-mix(in srgb, ${RETAINED_STATUS_COLOR} 12%, white), #fff)`}
+								/>
 							</Box>
 						</Box>
 					</Box>
@@ -448,6 +401,13 @@ function RegionaFundFlow({
 									<Box
 										className="attrib-prog-track attrib-pt-donor"
 										sx={{ width: "100%", minWidth: 0 }}
+										data-tooltip-id="tooltip"
+										data-tooltip-content={createBarTooltip(
+											totalValue,
+											donorValue,
+											donorName,
+										)}
+										data-tooltip-place="bottom"
 									>
 										<Box
 											className="attrib-prog-fill"
@@ -562,6 +522,13 @@ function RegionaFundFlow({
 											overflow: "visible",
 											transition: "width 750ms ease",
 										}}
+										data-tooltip-id="tooltip"
+										data-tooltip-content={createBarTooltip(
+											transferredValue,
+											passedOnwardValue,
+											donorName,
+										)}
+										data-tooltip-place="bottom"
 									>
 										<Box
 											sx={{
@@ -663,29 +630,14 @@ function RegionaFundFlow({
 							const envelopeName =
 								lists.fundNames[envelope.fundId] ??
 								`Fund ${envelope.fundId}`;
-							const envelopeTotalPercentage =
-								totalValue > 0
-									? Math.min(
-											Math.max(
-												(envelope.totalValue /
-													totalValue) *
-													100,
-												0,
-											),
-											100,
-										)
-									: 0;
-							const envelopeValuePercentage =
-								totalValue > 0
-									? Math.min(
-											Math.max(
-												(envelope.value / totalValue) *
-													100,
-												0,
-											),
-											100,
-										)
-									: 0;
+							const envelopeTotalPercentage = getPercentage(
+								envelope.totalValue,
+								totalValue,
+							);
+							const envelopeValuePercentage = getPercentage(
+								envelope.value,
+								totalValue,
+							);
 							return (
 								<Box
 									key={envelope.fundId}
@@ -706,6 +658,7 @@ function RegionaFundFlow({
 											fontWeight: 400,
 											lineHeight: 1.3,
 											textAlign: "right",
+											marginLeft: "-12px",
 										}}
 									>
 										{envelopeName}
@@ -740,6 +693,13 @@ function RegionaFundFlow({
 														transition:
 															"width 750ms ease",
 													}}
+													data-tooltip-id="tooltip"
+													data-tooltip-content={createBarTooltip(
+														envelope.totalValue,
+														envelope.value,
+														donorName,
+													)}
+													data-tooltip-place="bottom"
 												>
 													<Box
 														sx={{

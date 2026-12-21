@@ -38,9 +38,10 @@ function calculateRhpfData({
 		const rhpfDatum: RhpfDatum = {
 			total: foundAttribution.rhpfTotal || 0,
 			donor: foundAttribution.rhpfAttributed || 0,
-			retained: foundAttribution.donor,
+			retained: foundAttribution.donor / foundAttribution.percentage,
 			transferred:
-				(foundAttribution.rhpfTotal || 0) - foundAttribution.donor,
+				(foundAttribution.rhpfTotal || 0) -
+				foundAttribution.donor / foundAttribution.percentage,
 			passedOnward: foundAttribution.rhpfPassedOnward || 0,
 			envelopes: [],
 		};
@@ -56,6 +57,7 @@ function calculateRhpfData({
 						totalValue: foundEnvelope.percentage
 							? foundEnvelope.donor / foundEnvelope.percentage
 							: 0,
+						//FIX
 					});
 				}
 			});

@@ -113,7 +113,7 @@ function AttributionCardsRegional({
 							alignItems: "center",
 							alignSelf: "flex-start",
 							gap: "0.35em",
-							mb: 1,
+							mb: 1.5,
 							px: "0.55em",
 							py: "0.22em",
 							borderRadius: "999px",

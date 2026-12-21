@@ -191,7 +191,12 @@ function MainContainer({ donor }: MainContainerProps) {
 		>
 			<Tooltip
 				id="tooltip"
-				style={{ zIndex: 9999, maxWidth: "400px", textAlign: "center" }}
+				style={{
+					zIndex: 9999,
+					maxWidth: "400px",
+					textAlign: "center",
+					whiteSpace: "pre-line",
+				}}
 			/>
 			<TopSelectors
 				setYear={setYear}
