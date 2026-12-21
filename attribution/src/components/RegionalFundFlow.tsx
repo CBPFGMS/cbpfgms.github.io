@@ -10,11 +10,14 @@ import Typography from "@mui/material/Typography";
 import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import Chip from "@mui/material/Chip";
 import formatSIFloat from "../utils/formatsi";
+import toLocaleFixed from "../utils/localefixed";
 import type { List } from "../utils/makelists";
 
 const LABEL_COLUMN_WIDTH = "25%";
 const CHART_COLUMN_WIDTH = "75%";
 const CHART_VALUE_WIDTH = "60px";
+const TRANSFERRED_STATUS_COLOR = "#418fde";
+const RETAINED_STATUS_COLOR = "#a8b4bf";
 
 type RegionaFundFlowProps = {
 	open: boolean;
@@ -50,10 +53,6 @@ function RegionaFundFlow({
 	const transferredBarPercentage =
 		totalValue > 0
 			? Math.min(Math.max((transferredValue / totalValue) * 100, 0), 100)
-			: 0;
-	const retainedBarPercentage =
-		totalValue > 0
-			? Math.min(Math.max((retainedValue / totalValue) * 100, 0), 100)
 			: 0;
 	const passedOnwardValue = regionalFundDatum?.passedOnward ?? 0;
 	const passedOnwardBarPercentage =
@@ -208,60 +207,6 @@ function RegionaFundFlow({
 						}}
 					/>
 				</Typography>
-				<Box
-					component="aside"
-					aria-label="Chart legend"
-					sx={{
-						display: "flex",
-						alignItems: "center",
-						flexWrap: "wrap",
-						gap: { xs: "12px 18px", sm: "20px" },
-						marginTop: "14px",
-						color: "#46525e",
-						fontSize: "15px",
-					}}
-				>
-					<Box
-						sx={{
-							display: "inline-flex",
-							alignItems: "center",
-							gap: "7px",
-						}}
-					>
-						<Box
-							component="span"
-							aria-hidden="true"
-							sx={{
-								width: "13px",
-								height: "13px",
-								flexShrink: 0,
-								borderRadius: "2px",
-								backgroundColor: colors.donorColor,
-							}}
-						/>
-						<span>{donorName}</span>
-					</Box>
-					<Box
-						sx={{
-							display: "inline-flex",
-							alignItems: "center",
-							gap: "7px",
-						}}
-					>
-						<Box
-							component="span"
-							aria-hidden="true"
-							sx={{
-								width: "13px",
-								height: "13px",
-								flexShrink: 0,
-								borderRadius: "2px",
-								backgroundColor: "#ddd",
-							}}
-						/>
-						<span>Actual value</span>
-					</Box>
-				</Box>
 				{regionalFundDatum && (
 					<Box
 						sx={{
@@ -269,6 +214,180 @@ function RegionaFundFlow({
 							width: "100%",
 							alignItems: "center",
 							marginTop: "28px",
+							marginBottom: "48px",
+						}}
+					>
+						<Box
+							sx={{ width: LABEL_COLUMN_WIDTH, flexShrink: 0 }}
+						/>
+						<Box sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}>
+							<Box
+								sx={{
+									display: "grid",
+									gridTemplateColumns:
+										"repeat(4, minmax(0, 1fr))",
+									gap: "12px",
+								}}
+							>
+								<Box
+									sx={{
+										padding: "12px",
+										border: "1px solid #e5eaee",
+										borderRadius: "10px",
+										background:
+											"linear-gradient(145deg, #fafbfc, #fff)",
+										display: "flex",
+										flexDirection: "column",
+										justifyContent: "space-between",
+									}}
+									data-tooltip-id="tooltip"
+									data-tooltip-content={`$${toLocaleFixed(totalValue, 0, 2)}`}
+									data-tooltip-place="bottom"
+								>
+									<Typography
+										sx={{
+											color: "#66727d",
+											fontSize: "13px",
+											fontWeight: 500,
+											lineHeight: 1.25,
+										}}
+									>
+										Total Contributions
+									</Typography>
+									<Typography
+										sx={{
+											marginTop: "7px",
+											color: "#46525e",
+											fontSize: "18px",
+											fontWeight: 800,
+											lineHeight: 1,
+										}}
+									>
+										${formatSIFloat(totalValue)}
+									</Typography>
+								</Box>
+								<Box
+									sx={{
+										padding: "12px",
+										border: "1px solid",
+										borderColor: `color-mix(in srgb, ${colors.donorColor} 18%, #e5eaee)`,
+										borderRadius: "10px",
+										background: `linear-gradient(145deg, color-mix(in srgb, ${colors.donorColor} 7%, white), #fff)`,
+										display: "flex",
+										flexDirection: "column",
+										justifyContent: "space-between",
+									}}
+									data-tooltip-id="tooltip"
+									data-tooltip-content={`$${toLocaleFixed(donorValue, 0, 2)}`}
+									data-tooltip-place="bottom"
+								>
+									<Typography
+										sx={{
+											color: "#66727d",
+											fontSize: "13px",
+											fontWeight: 500,
+											lineHeight: 1.25,
+										}}
+									>
+										{donorName} attributed amount
+									</Typography>
+									<Typography
+										sx={{
+											marginTop: "7px",
+											color: `color-mix(in srgb, ${colors.donorColor} 75%, black)`,
+											fontSize: "18px",
+											fontWeight: 800,
+											lineHeight: 1,
+										}}
+									>
+										${formatSIFloat(donorValue)}
+									</Typography>
+								</Box>
+								<Box
+									sx={{
+										padding: "12px",
+										border: "1px solid",
+										borderColor: `color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 24%, #e5eaee)`,
+										borderRadius: "10px",
+										background: `linear-gradient(145deg, color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 8%, white), #fff)`,
+										display: "flex",
+										flexDirection: "column",
+										justifyContent: "space-between",
+									}}
+									data-tooltip-id="tooltip"
+									data-tooltip-content={`$${toLocaleFixed(transferredValue, 0, 2)}`}
+									data-tooltip-place="bottom"
+								>
+									<Typography
+										sx={{
+											color: "#66727d",
+											fontSize: "13px",
+											fontWeight: 500,
+											lineHeight: 1.25,
+										}}
+									>
+										Transferred amount
+									</Typography>
+									<Typography
+										sx={{
+											marginTop: "7px",
+											color: TRANSFERRED_STATUS_COLOR,
+											fontSize: "18px",
+											fontWeight: 800,
+											lineHeight: 1,
+										}}
+									>
+										${formatSIFloat(transferredValue)}
+									</Typography>
+								</Box>
+								<Box
+									sx={{
+										padding: "12px",
+										border: "1px solid",
+										borderColor: `color-mix(in srgb, ${RETAINED_STATUS_COLOR} 35%, #e5eaee)`,
+										borderRadius: "10px",
+										background: `linear-gradient(145deg, color-mix(in srgb, ${RETAINED_STATUS_COLOR} 12%, white), #fff)`,
+										display: "flex",
+										flexDirection: "column",
+										justifyContent: "space-between",
+									}}
+									data-tooltip-id="tooltip"
+									data-tooltip-content={`$${toLocaleFixed(retainedValue, 0, 2)}`}
+									data-tooltip-place="bottom"
+								>
+									<Typography
+										sx={{
+											color: "#66727d",
+											fontSize: "13px",
+											fontWeight: 500,
+											lineHeight: 1.25,
+										}}
+									>
+										Retained amount
+									</Typography>
+									<Typography
+										sx={{
+											marginTop: "7px",
+											color: "#5d6973",
+											fontSize: "18px",
+											fontWeight: 800,
+											lineHeight: 1,
+										}}
+									>
+										${formatSIFloat(retainedValue)}
+									</Typography>
+								</Box>
+							</Box>
+						</Box>
+					</Box>
+				)}
+				{regionalFundDatum && (
+					<Box
+						sx={{
+							display: "flex",
+							width: "100%",
+							alignItems: "center",
+							marginTop: "38px",
 						}}
 					>
 						<Typography
@@ -277,13 +396,13 @@ function RegionaFundFlow({
 								width: LABEL_COLUMN_WIDTH,
 								paddingRight: "16px",
 								color: "#46525e",
-								fontSize: "18px",
-								fontWeight: 700,
+								fontSize: "17px",
+								fontWeight: 500,
 								lineHeight: 1.3,
 								textAlign: "right",
 							}}
 						>
-							Contributions
+							Total Contributions
 						</Typography>
 						<Box sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}>
 							<Box
@@ -366,7 +485,7 @@ function RegionaFundFlow({
 							display: "flex",
 							width: "100%",
 							alignItems: "center",
-							marginTop: "36px",
+							marginTop: "26px",
 						}}
 					>
 						<Typography
@@ -375,124 +494,8 @@ function RegionaFundFlow({
 								width: LABEL_COLUMN_WIDTH,
 								paddingRight: "16px",
 								color: "#46525e",
-								fontSize: "18px",
-								fontWeight: 700,
-								lineHeight: 1.3,
-								textAlign: "right",
-							}}
-						>
-							Contribution status
-						</Typography>
-						<Box sx={{ width: CHART_COLUMN_WIDTH, minWidth: 0 }}>
-							<Box
-								sx={{
-									display: "flex",
-									alignItems: "center",
-									width: "100%",
-								}}
-							>
-								<Box
-									sx={{
-										display: "flex",
-										position: "relative",
-										flex: 1,
-										minWidth: 0,
-										overflow: "visible",
-										borderRadius: "5px",
-									}}
-								>
-									<Box
-										sx={{
-											position: "relative",
-											width: `${transferredBarPercentage}%`,
-											flex: `0 0 ${transferredBarPercentage}%`,
-											height: "10px",
-											backgroundColor: colors.unColor,
-											borderRadius: "5px 0 0 5px",
-											overflow: "visible",
-											transition: "width 750ms ease",
-										}}
-									>
-										<Typography
-											component="span"
-											sx={{
-												position: "absolute",
-												left: "50%",
-												top: "-18px",
-												transform: "translateX(-50%)",
-												color: "#666",
-												fontSize: "13px",
-												fontWeight: 700,
-												lineHeight: 1,
-												whiteSpace: "nowrap",
-											}}
-										>
-											Transferred: $
-											{formatSIFloat(transferredValue)}
-										</Typography>
-									</Box>
-									<Box
-										sx={{
-											position: "relative",
-											width: `${retainedBarPercentage}%`,
-											flex: `0 0 ${retainedBarPercentage}%`,
-											height: "10px",
-											borderLeft: "2px solid #fff",
-											backgroundColor:
-												colors.unColorLighter,
-											borderRadius: "0 5px 5px 0",
-											overflow: "visible",
-											transition: "width 750ms ease",
-										}}
-									>
-										<Typography
-											component="span"
-											sx={{
-												position: "absolute",
-												left: "50%",
-												top: "-18px",
-												transform: "translateX(-50%)",
-												color: "#666",
-												fontSize: "13px",
-												fontWeight: 700,
-												lineHeight: 1,
-												whiteSpace: "nowrap",
-											}}
-										>
-											Retained: $
-											{formatSIFloat(retainedValue)}
-										</Typography>
-									</Box>
-								</Box>
-								<Box
-									aria-hidden="true"
-									sx={{
-										marginLeft: "10px",
-										width: CHART_VALUE_WIDTH,
-										flex: `0 0 ${CHART_VALUE_WIDTH}`,
-									}}
-								/>
-							</Box>
-						</Box>
-					</Box>
-				)}
-				{regionalFundDatum && (
-					<Box
-						sx={{
-							display: "flex",
-							width: "100%",
-							alignItems: "center",
-							marginTop: "36px",
-						}}
-					>
-						<Typography
-							component="h3"
-							sx={{
-								width: LABEL_COLUMN_WIDTH,
-								paddingRight: "16px",
-								color: "#46525e",
-								fontSize: "18px",
-								fontWeight: 700,
+								fontSize: "17px",
+								fontWeight: 500,
 								lineHeight: 1.3,
 								textAlign: "right",
 							}}
@@ -614,7 +617,7 @@ function RegionaFundFlow({
 							width: "3px",
 							height: "36px",
 							margin: "12px auto 8px",
-							backgroundColor: "#aaa",
+							backgroundColor: "#bbb",
 							"&::after": {
 								content: '""',
 								position: "absolute",
@@ -622,8 +625,8 @@ function RegionaFundFlow({
 								bottom: "-1px",
 								width: "7px",
 								height: "7px",
-								borderRight: "2px solid #aaa",
-								borderBottom: "2px solid #aaa",
+								borderRight: "2px solid #bbb",
+								borderBottom: "2px solid #bbb",
 								transform: "rotate(45deg)",
 							},
 						}}
@@ -810,6 +813,61 @@ function RegionaFundFlow({
 						})}
 					</Box>
 				)}
+				<Box
+					component="aside"
+					aria-label="Chart legend"
+					sx={{
+						display: "flex",
+						alignItems: "center",
+						flexWrap: "wrap",
+						gap: { xs: "12px 18px", sm: "20px" },
+						marginTop: "14px",
+						color: "#46525e",
+						fontSize: "15px",
+						marginLeft: "12px",
+					}}
+				>
+					<Box
+						sx={{
+							display: "inline-flex",
+							alignItems: "center",
+							gap: "7px",
+						}}
+					>
+						<Box
+							component="span"
+							aria-hidden="true"
+							sx={{
+								width: "13px",
+								height: "13px",
+								flexShrink: 0,
+								borderRadius: "2px",
+								backgroundColor: colors.donorColor,
+							}}
+						/>
+						<span>{donorName}</span>
+					</Box>
+					<Box
+						sx={{
+							display: "inline-flex",
+							alignItems: "center",
+							gap: "7px",
+						}}
+					>
+						<Box
+							component="span"
+							aria-hidden="true"
+							sx={{
+								width: "13px",
+								height: "13px",
+								flexShrink: 0,
+								borderRadius: "2px",
+								backgroundColor: "#ddd",
+							}}
+						/>
+						<span>Actual value</span>
+					</Box>
+				</Box>
 			</DialogContent>
 		</Dialog>
 	);
