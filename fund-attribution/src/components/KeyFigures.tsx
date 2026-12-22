@@ -149,7 +149,11 @@ function KeyFigures({
 			value: data.localization,
 			total: data.totalLocalization,
 			type: "decimal",
-			subTitle: `out of a total of $${Math.floor(data.totalLocalization).toLocaleString()} granted to local partners is attributed to ${fundName}`,
+			subTitle:
+				(showPercentageIcons
+					? `out of a total of $${Math.floor(data.totalLocalization).toLocaleString()}`
+					: "is the total") +
+				` granted to local partners is attributed to ${fundName}`,
 			icon: LocalizationIcon,
 		},
 		{
@@ -157,7 +161,11 @@ function KeyFigures({
 			value: data.disability,
 			total: data.totalDisability,
 			type: "decimal",
-			subTitle: `out of a total of $${Math.floor(data.totalDisability).toLocaleString()} granted to projects with a disability component is attributed to ${fundName}`,
+			subTitle:
+				(showPercentageIcons
+					? `out of a total of $${Math.floor(data.totalDisability).toLocaleString()}`
+					: "is the total") +
+				` granted to projects with a disability component is attributed to ${fundName}`,
 			icon: DisabilityIcon,
 		},
 		{
@@ -165,7 +173,11 @@ function KeyFigures({
 			value: data.gbv,
 			total: data.totalGbv,
 			type: "decimal",
-			subTitle: `out of a total of $${Math.floor(data.totalGbv).toLocaleString()} provided for projects with GBV component or focus is attributed to ${fundName}`,
+			subTitle:
+				(showPercentageIcons
+					? `out of a total of $${Math.floor(data.totalGbv).toLocaleString()}`
+					: "is the total") +
+				` provided for projects with GBV component or focus is attributed to ${fundName}`,
 			icon: GbvIcon,
 		},
 		{
@@ -173,7 +185,11 @@ function KeyFigures({
 			value: data.genderEquality,
 			total: data.totalGenderEquality,
 			type: "decimal",
-			subTitle: `out of a total of $${Math.floor(data.totalGenderEquality).toLocaleString()} granted towards gender equality is attributed to ${fundName}`,
+			subTitle:
+				(showPercentageIcons
+					? `out of a total of $${Math.floor(data.totalGenderEquality).toLocaleString()}`
+					: "is the total") +
+				` granted towards gender equality is attributed to ${fundName}`,
 			icon: EqualityIcon,
 		},
 		{
@@ -181,7 +197,11 @@ function KeyFigures({
 			value: data.wlo,
 			total: data.totalWlo,
 			type: "decimal",
-			subTitle: `out of a total of $${Math.floor(data.totalWlo).toLocaleString()} provided to WLO is attributed to ${fundName}`,
+			subTitle:
+				(showPercentageIcons
+					? `out of a total of $${Math.floor(data.totalWlo).toLocaleString()}`
+					: "is the total") +
+				` provided to WLO is attributed to ${fundName}`,
 			icon: WloIcon,
 		},
 		{
@@ -189,7 +209,11 @@ function KeyFigures({
 			value: data.protection,
 			total: data.totalProtection,
 			type: "decimal",
-			subTitle: `out of a total of $${Math.floor(data.totalProtection).toLocaleString()} granted to protection activities is attributed to ${fundName}`,
+			subTitle:
+				(showPercentageIcons
+					? `out of a total of $${Math.floor(data.totalProtection).toLocaleString()}`
+					: "is the total") +
+				` granted to protection activities is attributed to ${fundName}`,
 			icon: ProtectionIcon,
 		},
 	];
