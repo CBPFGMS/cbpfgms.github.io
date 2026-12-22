@@ -355,8 +355,8 @@ function AttributionCardsContainer({
 								}}
 							>
 								<strong>Attention:</strong>: The RHPF
-								{regionalFunds.length > 1 ? "s" : 0} card
-								{regionalFunds.length > 1 ? "s" : 0} below show
+								{regionalFunds.length > 1 ? "s" : ""} card
+								{regionalFunds.length > 1 ? "s" : ""} below show
 								values <strong>not yet transferred</strong> to
 								their country envelopes. For a detailed
 								breakdown including total values, please click

@@ -369,12 +369,14 @@ function RegionaFundFlow({
 							component="h3"
 							sx={{
 								width: LABEL_COLUMN_WIDTH,
-								paddingRight: "16px",
+								padding: "0 16px 0 0",
 								color: "#46525e",
 								fontSize: "17px",
 								fontWeight: 500,
 								lineHeight: 1.3,
 								textAlign: "right",
+								margin: 0,
+								border: 0,
 							}}
 						>
 							Total Contributions
@@ -474,12 +476,14 @@ function RegionaFundFlow({
 							component="h3"
 							sx={{
 								width: LABEL_COLUMN_WIDTH,
-								paddingRight: "16px",
+								padding: "0 16px 0 0",
 								color: "#46525e",
 								fontSize: "17px",
 								fontWeight: 500,
 								lineHeight: 1.3,
 								textAlign: "right",
+								margin: 0,
+								border: 0,
 							}}
 						>
 							Transferred to envelopes
@@ -644,6 +648,11 @@ function RegionaFundFlow({
 								fontSize: "14px",
 								fontWeight: 500,
 								lineHeight: 1,
+								width: "fit-content",
+								maxWidth: "calc(100% - 16px)",
+								float: "none",
+								margin: 0,
+								border: 0,
 							}}
 						>
 							Envelope{envelopePlural ? "s" : ""}
@@ -681,13 +690,17 @@ function RegionaFundFlow({
 										component="h3"
 										sx={{
 											width: LABEL_COLUMN_WIDTH,
-											paddingRight: "16px",
+											padding: "0 16px 0 0",
 											color: "#46525e",
 											fontSize: "16px",
 											fontWeight: 400,
 											lineHeight: 1.3,
 											textAlign: "right",
 											marginLeft: "-12px",
+											marginTop: 0,
+											marginRight: 0,
+											marginBottom: 0,
+											border: 0,
 										}}
 									>
 										{envelopeName}
