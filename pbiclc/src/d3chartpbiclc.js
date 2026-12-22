@@ -2480,6 +2480,13 @@
 					);
 				});
 
+				const maxValueDonors =
+					d3.max(donorsArray, function (d) {
+						return d[chartState.selectedContribution];
+					}) || 1e3;
+
+				xScaleDonors.domain([0, Math.floor(maxValueDonors * 1.05)]);
+
 				yScaleDonors.domain(
 					donorsArray.map(function (d) {
 						return d.donor;
@@ -3064,6 +3071,13 @@
 								: 0)
 					);
 				});
+
+				const maxValueCbpfs =
+					d3.max(cbpfsArray, function (d) {
+						return d[chartState.selectedContribution];
+					}) || 1e3;
+
+				xScaleCbpfs.domain([0, Math.floor(maxValueCbpfs * 1.05)]);
 
 				yScaleCbpfs.domain(
 					cbpfsArray.map(function (d) {
