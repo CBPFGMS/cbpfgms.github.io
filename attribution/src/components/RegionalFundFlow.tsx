@@ -12,6 +12,7 @@ import Chip from "@mui/material/Chip";
 import formatSIFloat from "../utils/formatsi";
 import toLocaleFixed from "../utils/localefixed";
 import type { List } from "../utils/makelists";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 
 const LABEL_COLUMN_WIDTH = "25%";
 const CHART_COLUMN_WIDTH = "75%";
@@ -39,6 +40,7 @@ function createBarTooltip(
 type SummaryCardProps = {
 	title: string;
 	value: number;
+	totalValue?: number;
 	valueColor: string;
 	borderColor: string;
 	background: string;
@@ -47,10 +49,14 @@ type SummaryCardProps = {
 function SummaryCard({
 	title,
 	value,
+	totalValue,
 	valueColor,
 	borderColor,
 	background,
 }: SummaryCardProps) {
+	const percentage =
+		totalValue === undefined ? undefined : getPercentage(value, totalValue);
+
 	return (
 		<Box
 			sx={{
@@ -87,6 +93,19 @@ function SummaryCard({
 				}}
 			>
 				${formatSIFloat(value)}
+				{percentage !== undefined && (
+					<Box
+						component="span"
+						sx={{
+							marginLeft: "4px",
+							color: valueColor,
+							fontSize: "12px",
+							fontWeight: 600,
+						}}
+					>
+						({toLocaleFixed(percentage, 0, 2)}%)
+					</Box>
+				)}
 			</Typography>
 		</Box>
 	);
@@ -114,7 +133,6 @@ function RegionaFundFlow({
 	truncatedPercentageForDisplay,
 	lists,
 }: RegionaFundFlowProps) {
-	console.log(regionalFundDatum);
 	const percentageLabel = lessThanMinimum
 		? lessThanMinimum
 		: `${truncatedPercentageForDisplay}%`;
@@ -139,6 +157,8 @@ function RegionaFundFlow({
 				? "translateX(0)"
 				: "translateX(-50%)";
 
+	const envelopePlural = (regionalFundDatum?.envelopes?.length ?? 0) > 1;
+
 	return (
 		<Dialog
 			open={open}
@@ -158,6 +178,7 @@ function RegionaFundFlow({
 		>
 			<DialogTitle
 				id="regional-fund-flow"
+				component="div"
 				sx={{
 					position: "relative",
 					padding: {
@@ -240,8 +261,7 @@ function RegionaFundFlow({
 					padding: { xs: "20px 24px", sm: "24px 32px" },
 				}}
 			>
-				<Typography
-					component="p"
+				<Box
 					sx={{
 						display: "flex",
 						alignItems: "center",
@@ -279,7 +299,7 @@ function RegionaFundFlow({
 							},
 						}}
 					/>
-				</Typography>
+				</Box>
 				{regionalFundDatum && (
 					<Box
 						sx={{
@@ -319,6 +339,7 @@ function RegionaFundFlow({
 								<SummaryCard
 									title="Transferred amount"
 									value={transferredValue}
+									totalValue={totalValue}
 									valueColor={TRANSFERRED_STATUS_COLOR}
 									borderColor={`color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 24%, #e5eaee)`}
 									background={`linear-gradient(145deg, color-mix(in srgb, ${TRANSFERRED_STATUS_COLOR} 8%, white), #fff)`}
@@ -326,6 +347,7 @@ function RegionaFundFlow({
 								<SummaryCard
 									title="Retained amount"
 									value={retainedValue}
+									totalValue={totalValue}
 									valueColor="#5d6973"
 									borderColor={`color-mix(in srgb, ${RETAINED_STATUS_COLOR} 35%, #e5eaee)`}
 									background={`linear-gradient(145deg, color-mix(in srgb, ${RETAINED_STATUS_COLOR} 12%, white), #fff)`}
@@ -624,7 +646,14 @@ function RegionaFundFlow({
 								lineHeight: 1,
 							}}
 						>
-							Envelopes
+							Envelope{envelopePlural ? "s" : ""}
+							<WarningAmberIcon
+								sx={{
+									fontSize: 16,
+									paddingLeft: 0.5,
+									color: "orange",
+								}}
+							/>
 						</Typography>
 						{regionalFundDatum.envelopes.map(envelope => {
 							const envelopeName =
@@ -781,7 +810,7 @@ function RegionaFundFlow({
 						alignItems: "center",
 						flexWrap: "wrap",
 						gap: { xs: "12px 18px", sm: "20px" },
-						marginTop: "14px",
+						marginTop: "32px",
 						color: "#46525e",
 						fontSize: "15px",
 						marginLeft: "12px",
@@ -805,7 +834,7 @@ function RegionaFundFlow({
 								backgroundColor: colors.donorColor,
 							}}
 						/>
-						<span>{donorName}</span>
+						<span>{donorName}'s attributed value</span>
 					</Box>
 					<Box
 						sx={{
@@ -827,6 +856,33 @@ function RegionaFundFlow({
 						/>
 						<span>Actual value</span>
 					</Box>
+				</Box>
+				<Box
+					component="aside"
+					aria-label="Chart legend"
+					sx={{
+						marginTop: "12px",
+						color: "#46525e",
+						marginLeft: "12px",
+					}}
+				>
+					<WarningAmberIcon
+						sx={{
+							float: "left",
+							fontSize: 16,
+							color: "orange",
+							marginRight: "6px",
+						}}
+					/>
+					<Typography variant="caption">
+						<em>Actual value</em> in the Envelopes chart refers to
+						values coming from {fundName} only, not including other
+						donors. For the total value including other donors,
+						please refer to the envelope{envelopePlural ? "s" : ""}
+						's card
+						{envelopePlural ? "s" : ""} in{" "}
+						<em>Attribution per fund</em>.
+					</Typography>
 				</Box>
 			</DialogContent>
 		</Dialog>

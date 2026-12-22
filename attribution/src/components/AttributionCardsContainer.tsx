@@ -360,7 +360,17 @@ function AttributionCardsContainer({
 								values <strong>not yet transferred</strong> to
 								their country envelopes. For a detailed
 								breakdown including total values, please click
-								the REGIONAL chip.
+								on{" "}
+								<span
+									style={{
+										border: "1px solid #ddd",
+										padding: "2px 4px",
+										borderRadius: "6px",
+									}}
+								>
+									REGIONAL FUND
+								</span>{" "}
+								at the top.
 							</Typography>
 						</Box>
 					</Box>
