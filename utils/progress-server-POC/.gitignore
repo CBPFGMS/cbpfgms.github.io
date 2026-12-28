@@ -23,3 +23,7 @@ node_modules
 **/.DS_Store
 
 .env
+
+# we need the build for testing
+!dist/
+!dist/**
