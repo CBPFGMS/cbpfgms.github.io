@@ -77,7 +77,7 @@ type ReceiveDataArgs = [
 	TotalBeneficiariesObject[],
 ];
 
-const fileName = "progress-server.json";
+export const fileName = "progress-server.json";
 
 const fetchPromises = [
 	fetchData<ProjectSummaryObject[]>("projectSummary", apiList.projectSummary),
@@ -182,7 +182,7 @@ run().catch((error: unknown) => {
 	process.exitCode = 1;
 });
 
-function receiveData([
+async function receiveData([
 	projectSummary,
 	sectorsData,
 	globalIndicatorsData,
@@ -253,7 +253,7 @@ function receiveData([
 		totalBeneficiariesByDisabilityWithAllocType,
 	});
 
-	saveFile(
+	await saveFile(
 		{
 			data,
 			dataIndicators: globalIndicatorsData,

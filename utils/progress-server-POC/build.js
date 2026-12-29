@@ -2,7 +2,10 @@
 import { build } from "esbuild";
 
 build({
-	entryPoints: ["src/main.ts"], // Adjust this to your entry point
+	entryPoints: {
+		main: "src/main.ts",
+		server: "src/server.ts",
+	},
 	bundle: true,
 	platform: "node", // For Node.js
 	outdir: "dist",

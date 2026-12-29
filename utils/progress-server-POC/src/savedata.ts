@@ -5,7 +5,7 @@ import type { CompleteData } from "./main.ts";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
 
-const DIRECTORY_PATH = path.resolve(import.meta.dirname, "..", "data");
+export const DIRECTORY_PATH = path.resolve(import.meta.dirname, "..", "data");
 
 const gzipAsync = promisify(gzip);
 
