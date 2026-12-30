@@ -16,6 +16,7 @@ type donorDatum = {
 	attributedAmount: number;
 	pooledFundTotal: number;
 	passedOnward: number;
+	viaTransfer: number;
 };
 
 export type ContributionsData = donorDatum[];
@@ -115,6 +116,7 @@ function processContributionsData({
 				attributedAmount: row.attributedAmount,
 				pooledFundTotal: row.pooledFundTotal,
 				passedOnward: row.passedOnwardAmount || 0,
+				viaTransfer: row.viaTransferAmount || 0,
 			});
 		});
 	});

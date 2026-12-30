@@ -277,9 +277,7 @@ function AttributionCardsContainer({
 							key={fund}
 						>
 							<AttributionCard
-								donorValue={attributions[fund].donor}
-								totalValue={attributions[fund].total}
-								percentage={attributions[fund].percentage}
+								attribution={attributions[fund]}
 								fund={fund}
 								fundName={lists.fundNames[fund]}
 								donorName={lists.donorGMSNames[donor]}
@@ -354,7 +352,7 @@ function AttributionCardsContainer({
 									mt: 0.5,
 								}}
 							>
-								<strong>Attention:</strong>: The RHPF
+								<strong>Attention</strong>: The RHPF
 								{regionalFunds.length > 1 ? "s" : ""} card
 								{regionalFunds.length > 1 ? "s" : ""} below show
 								values <strong>not yet transferred</strong> to

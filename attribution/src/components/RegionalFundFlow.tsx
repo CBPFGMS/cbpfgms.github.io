@@ -281,7 +281,7 @@ function RegionaFundFlow({
 						Note:
 					</Box>
 					<span>
-						{fundName} and all its envelopes have the same
+						{fundName} and all its envelopes share the same
 						attribution for {donorName}, which is
 					</span>
 					<Chip
@@ -528,7 +528,7 @@ function RegionaFundFlow({
 															: "translateX(-50%)",
 												color:
 													"color-mix(in srgb, " +
-													colors.donorColor +
+													colors.unColor +
 													" 75%, black)",
 												fontSize: "17px",
 												fontWeight: 700,
@@ -566,8 +566,7 @@ function RegionaFundFlow({
 														: 0
 												}%`,
 												height: "100%",
-												backgroundColor:
-													colors.donorColor,
+												backgroundColor: colors.unColor,
 												borderRadius: "5px",
 												transition: "width 750ms ease",
 											}}
@@ -755,7 +754,7 @@ function RegionaFundFlow({
 															}%`,
 															height: "100%",
 															backgroundColor:
-																colors.donorColor,
+																colors.unColor,
 															borderRadius: "5px",
 															transition:
 																"width 750ms ease",
@@ -772,7 +771,7 @@ function RegionaFundFlow({
 															"translateY(-50%)",
 														color:
 															"color-mix(in srgb, " +
-															colors.donorColor +
+															colors.unColor +
 															" 75%, black)",
 														fontSize: "17px",
 														fontWeight: 600,
@@ -822,7 +821,7 @@ function RegionaFundFlow({
 						display: "flex",
 						alignItems: "center",
 						flexWrap: "wrap",
-						gap: { xs: "12px 18px", sm: "20px" },
+						gap: 3,
 						marginTop: "32px",
 						color: "#46525e",
 						fontSize: "15px",
@@ -833,7 +832,7 @@ function RegionaFundFlow({
 						sx={{
 							display: "inline-flex",
 							alignItems: "center",
-							gap: "7px",
+							gap: "4px",
 						}}
 					>
 						<Box
@@ -853,7 +852,27 @@ function RegionaFundFlow({
 						sx={{
 							display: "inline-flex",
 							alignItems: "center",
-							gap: "7px",
+							gap: "4px",
+						}}
+					>
+						<Box
+							component="span"
+							aria-hidden="true"
+							sx={{
+								width: "13px",
+								height: "13px",
+								flexShrink: 0,
+								borderRadius: "2px",
+								backgroundColor: colors.unColor,
+							}}
+						/>
+						<span>{donorName}'s attributed transferred value</span>
+					</Box>
+					<Box
+						sx={{
+							display: "inline-flex",
+							alignItems: "center",
+							gap: "4px",
 						}}
 					>
 						<Box

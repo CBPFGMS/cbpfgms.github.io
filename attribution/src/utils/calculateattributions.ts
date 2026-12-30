@@ -4,6 +4,7 @@ type AttributionObject = {
 	total: number;
 	donor: number;
 	percentage: number;
+	viaTransfer?: number;
 	rhpfTotal?: number;
 	rhpfAttributed?: number;
 	rhpfPassedOnward?: number;
@@ -51,6 +52,7 @@ function calculateAttributions({
 				attributions[datum.fund] = {
 					total: datum.totalContribution,
 					donor: datum.contribution,
+					viaTransfer: datum.viaTransfer,
 					percentage: roundWithEpsilon(datum.percentage / 100, 4),
 				};
 				if (datum.isRHPF) {

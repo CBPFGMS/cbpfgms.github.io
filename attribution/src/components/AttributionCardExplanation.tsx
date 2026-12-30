@@ -10,6 +10,7 @@ import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import LaunchIcon from "@mui/icons-material/Launch";
 import colors from "../utils/colors";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 
 type AttributionCardExplanationProps = {
 	open: boolean;
@@ -53,7 +54,7 @@ const explanations = [
 	{
 		number: "5",
 		title: "Share attributed to the donor being viewed",
-		text: "This percentage shows how much of the fund's total contribution came from the donor being viewed. The calculation is done dividing the amount donated by the donor being viewed by the total donations to this fund from all other donors.",
+		text: "This percentage indicates how much of the fund's total contribution (including all other donors) came from the donor being viewed. That is the donor's attribution for this fund.",
 	},
 	{
 		number: "6",
@@ -62,6 +63,11 @@ const explanations = [
 	},
 	{
 		number: "7",
+		title: "Envelope indicator",
+		text: "The icon indicates that this fund is a Regional Fund envelope, meaning it received contributions transferred from a RHPF. Hover over the icon for a breakdown of its received contributions.",
+	},
+	{
+		number: "8",
 		title: "Total across all donors",
 		text: "The dark bar shows the donor's share of the fund's total contributions. The amount below it (light gray bar) is that total received by the fund from all donors, including the donor being viewed.",
 	},
@@ -281,6 +287,36 @@ function AttributionCardExplanation({
 								>
 									6
 								</Box>
+								<Box
+									sx={{
+										display: "inline-flex",
+										padding: "4px 4px",
+										borderRadius: "999px",
+										color: colors.unColorChip,
+										backgroundColor: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
+										marginLeft: "0.5em",
+									}}
+								>
+									<PublicOutlinedIcon
+										sx={{ fontSize: "14px" }}
+									/>
+								</Box>
+								<Box
+									component="span"
+									sx={{
+										width: 24,
+										height: 24,
+										borderRadius: "50%",
+										display: "grid",
+										placeItems: "center",
+										backgroundColor: `color-mix(in srgb, ${colors.donorColor} 80%, black)`,
+										color: "white",
+										fontSize: 13,
+										fontWeight: 700,
+									}}
+								>
+									7
+								</Box>
 							</Box>
 
 							<Box>
@@ -343,7 +379,7 @@ function AttributionCardExplanation({
 											fontWeight: 700,
 										}}
 									>
-										7
+										8
 									</Box>
 								</Box>
 							</Box>

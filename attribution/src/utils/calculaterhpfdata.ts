@@ -53,10 +53,13 @@ function calculateRhpfData({
 				if (foundEnvelope) {
 					rhpfDatum.envelopes.push({
 						fundId: envelope,
-						value: foundEnvelope.donor,
-						totalValue: foundAttribution.percentage
-							? foundEnvelope.donor / foundAttribution.percentage
-							: 0,
+						value: foundEnvelope.viaTransfer || 0,
+						totalValue:
+							foundAttribution.percentage &&
+							foundEnvelope.viaTransfer
+								? foundEnvelope.viaTransfer /
+									foundAttribution.percentage
+								: 0,
 					});
 				}
 			});

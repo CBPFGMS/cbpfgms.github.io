@@ -9,11 +9,13 @@ import { constants } from "../utils/constants";
 import truncatePercentage from "../utils/truncatepercentage";
 import LaunchIcon from "@mui/icons-material/Launch";
 import colors from "../utils/colors";
+import type { Attributions } from "../utils/calculateattributions";
+import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
+import Tooltip from "@mui/material/Tooltip";
+import EnvelopeBreakdown from "./EnvelopeBreakdown";
 
 type AttributionCardsProps = {
-	donorValue: number;
-	totalValue: number;
-	percentage: number;
+	attribution: Attributions[number];
 	fund: number;
 	fundName: string;
 	donorName: string;
@@ -26,9 +28,7 @@ type AttributionCardsProps = {
 const { cardOpacity } = constants;
 
 function AttributionCards({
-	donorValue,
-	totalValue,
-	percentage,
+	attribution,
 	fund,
 	fundName,
 	donorName,
@@ -37,6 +37,11 @@ function AttributionCards({
 	handleClickKeepOnly,
 	isTheOnlyCard,
 }: AttributionCardsProps) {
+	const donorValue = attribution.donor,
+		totalValue = attribution.total,
+		percentage = attribution.percentage,
+		viaTransfer = attribution.viaTransfer;
+
 	const fundSelected = funds.includes(fund);
 	const isTheOnlySelectedFund = fundSelected && funds.length === 1;
 	const {
@@ -233,6 +238,43 @@ function AttributionCards({
 								)}
 								{")"}
 							</Typography>
+							{Boolean(viaTransfer) && (
+								<Tooltip
+									title={
+										<EnvelopeBreakdown
+											attribution={attribution}
+										/>
+									}
+									slotProps={{
+										tooltip: {
+											sx: {
+												maxWidth: "none",
+												p: 1.5,
+												bgcolor: "background.paper",
+												color: "text.primary",
+												boxShadow: 4,
+												border: 1,
+												borderColor: "divider",
+											},
+										},
+									}}
+								>
+									<Box
+										sx={{
+											display: "inline-flex",
+											padding: "4px 4px",
+											borderRadius: "999px",
+											color: colors.unColorChip,
+											backgroundColor: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
+											marginLeft: "0.5em",
+										}}
+									>
+										<PublicOutlinedIcon
+											sx={{ fontSize: "14px" }}
+										/>
+									</Box>
+								</Tooltip>
+							)}
 						</Box>
 						<Box
 							sx={{
