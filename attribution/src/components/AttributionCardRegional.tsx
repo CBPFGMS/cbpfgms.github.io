@@ -15,6 +15,7 @@ import { useState } from "react";
 import RegionalFundFlow from "./RegionalFundFlow";
 import type { List } from "../utils/makelists";
 import Divider from "@mui/material/Divider";
+import { StackedParens } from "./StackedParentheses";
 
 type AttributionCardsRegionalProps = {
 	donorValue: number;
@@ -294,36 +295,23 @@ function AttributionCardsRegional({
 								/>
 								{"%"}
 							</Typography>
-							<Typography
+							<Box
 								sx={{
-									fontSize: "18px",
-									fontWeight: 400,
+									display: "flex",
 									paddingLeft: "0.5em",
 								}}
 								data-tooltip-id="tooltip"
-								data-tooltip-content={`Total donated to ${fundName}: $${toLocaleFixed(donorValue, 0, 2)}`}
+								data-tooltip-content={`Contributions from ${donorName}\nTotal: $${toLocaleFixed(regionalFundDatum?.donor || 0, 0, 2)}\nRetained: $${toLocaleFixed(donorValue, 0, 2)}`}
 								data-tooltip-place="top"
 								className={`attrib-cv-donor`}
 							>
-								{"($"}
-								{donorValue < 1e3 ? (
-									<NumberAnimator
-										number={Math.floor(donorValue)}
-										type="integer"
-									/>
-								) : (
-									<span>
-										<NumberAnimator
-											number={parseFloat(
-												formatSIFloat(donorValue),
-											)}
-											type="decimal"
-										/>
-										{formatSIFloat(donorValue).slice(-1)}
-									</span>
-								)}
-								{")"}
-							</Typography>
+								<StackedParens
+									total={formatSIFloat(
+										regionalFundDatum?.donor || 0,
+									)}
+									retained={formatSIFloat(donorValue)}
+								/>
+							</Box>
 						</Box>
 						<Box
 							sx={{
@@ -335,7 +323,7 @@ function AttributionCardsRegional({
 							}}
 							className="attrib-card-footer"
 							data-tooltip-id="tooltip"
-							data-tooltip-content={`Total received from all donors, including ${donorName}: $${toLocaleFixed(totalValue, 0, 2)}`}
+							data-tooltip-content={`Received from all donors, including ${donorName}\nTotal: $${toLocaleFixed(regionalFundDatum?.total || 0, 0, 2)}\nRetained: $${toLocaleFixed(totalValue, 0, 2)}`}
 							data-tooltip-place="top"
 						>
 							<Box
@@ -351,29 +339,45 @@ function AttributionCardsRegional({
 								></Box>
 							</Box>
 							<Box className={`attrib-pct attrib-pct-donor`}>
-								<Typography
-									sx={{ fontWeight: 500, fontSize: "14px" }}
+								<Box
+									sx={{
+										display: "flex",
+										flexDirection: "column",
+										alignItems: "flex-end",
+									}}
 								>
-									{"$"}
-									{totalValue < 1e3 ? (
-										<NumberAnimator
-											number={Math.floor(totalValue)}
-											type="integer"
-										/>
-									) : (
-										<span>
-											<NumberAnimator
-												number={parseFloat(
-													formatSIFloat(totalValue),
-												)}
-												type="decimal"
-											/>
-											{formatSIFloat(totalValue).slice(
-												-1,
+									{[
+										regionalFundDatum?.total || 0,
+										totalValue,
+									].map((value, index) => (
+										<Typography
+											component="span"
+											key={index}
+											sx={{
+												fontWeight: 500,
+												fontSize: "14px",
+												lineHeight: 1.1,
+											}}
+										>
+											<span style={{ fontWeight: 400 }}>
+												{index ? "R: " : "T: "}
+											</span>
+											{"$"}
+											{value < 1e3 ? (
+												Math.floor(value)
+											) : (
+												<>
+													{parseFloat(
+														formatSIFloat(value),
+													)}
+													{formatSIFloat(value).slice(
+														-1,
+													)}
+												</>
 											)}
-										</span>
-									)}
-								</Typography>
+										</Typography>
+									))}
+								</Box>
 							</Box>
 						</Box>
 					</Box>
