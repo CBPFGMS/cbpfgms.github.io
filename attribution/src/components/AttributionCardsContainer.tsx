@@ -361,14 +361,15 @@ function AttributionCardsContainer({
 								on{" "}
 								<span
 									style={{
-										border: "1px solid #ddd",
-										padding: "2px 4px",
-										borderRadius: "6px",
+										border: "1px solid #d3d3d3",
+										padding: "2px 6px",
+										borderRadius: "999px",
+										backgroundColor: "#fcfcfc"
 									}}
 								>
-									REGIONAL FUND
+									Show Details
 								</span>{" "}
-								at the top.
+								at the top of the card.
 							</Typography>
 						</Box>
 					</Box>

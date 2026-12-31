@@ -14,6 +14,7 @@ import type { RhpfDatum } from "../utils/calculaterhpfdata";
 import { useState } from "react";
 import RegionalFundFlow from "./RegionalFundFlow";
 import type { List } from "../utils/makelists";
+import Divider from "@mui/material/Divider";
 
 type AttributionCardsRegionalProps = {
 	donorValue: number;
@@ -110,31 +111,68 @@ function AttributionCardsRegional({
 					<Box
 						sx={{
 							display: "flex",
+							flexDirection: "row",
+							width: "100%",
 							alignItems: "center",
-							alignSelf: "flex-start",
-							gap: "0.35em",
-							mb: 1.5,
-							px: "0.55em",
-							py: "0.22em",
-							borderRadius: "999px",
-							color: colors.unColorChip,
-							background: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
-							fontSize: "11px",
-							fontWeight: 700,
-							letterSpacing: "0.04em",
-							textTransform: "uppercase",
+							justifyContent: "space-between",
+							gap: "0.5em",
 							opacity: fundSelected ? 1 : cardOpacity,
 							filter: fundSelected ? "none" : "grayscale(100%)",
-							cursor: regionalFundDatum ? "pointer" : "auto",
 						}}
-						data-tooltip-id="tooltip"
-						data-tooltip-content={`Click to show ${fundName} flow to its envelopes`}
-						data-tooltip-place="bottom"
-						onClick={() => setOpenBreakdown(true)}
 					>
-						<PublicOutlinedIcon sx={{ fontSize: "14px" }} />
-						Regional Fund
+						<Box
+							sx={{
+								display: "flex",
+								alignItems: "center",
+								gap: "0.35em",
+								px: "0.55em",
+								py: "0.22em",
+								borderRadius: "999px",
+								color: colors.unColorChip,
+								background: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
+								fontSize: "11px",
+								fontWeight: 700,
+								letterSpacing: "0.04em",
+								textTransform: "uppercase",
+							}}
+						>
+							<PublicOutlinedIcon sx={{ fontSize: "14px" }} />
+							Regional Fund
+						</Box>
+						<Box
+							onClick={() => setOpenBreakdown(true)}
+							sx={{
+								fontSize: "12px",
+								fontWeight: "normal",
+								padding: "1px 6px",
+								borderRadius: "999px",
+								border: "1px solid",
+								color: `color-mix(in srgb, ${colors.unColor} 70%, black)`,
+								borderColor: `color-mix(in srgb, ${colors.unColor} 50%, white) !important`,
+								background: `color-mix(in srgb, ${colors.unColor} 12%, white)`,
+								display: "flex",
+								justifyContent: "center",
+								opacity: isTheOnlyCard ? 0.5 : 1,
+								filter: isTheOnlyCard
+									? "grayscale(100%)"
+									: "none",
+								cursor: regionalFundDatum ? "pointer" : "auto",
+								pointerEvents: fundSelected ? "auto" : "none",
+							}}
+							data-tooltip-id="tooltip"
+							data-tooltip-content={`Click to show ${fundName} flow to its envelopes`}
+							data-tooltip-place="bottom"
+						>
+							Show Details
+						</Box>
 					</Box>
+					<Divider
+						sx={{
+							mt: 1.5,
+							mb: 1.5,
+						}}
+						flexItem
+					/>
 					<Box
 						style={{
 							width: "100%",
